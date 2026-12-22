@@ -80,6 +80,11 @@ the `entry` declared in `theme.json`. Build output is not committed.
 | Node.js         | >= 20                                        |
 | Package manager | pnpm >= 12 < 13 (dev) / npm (snapshot build) |
 
+## Contact
+
+- QQ & WeChat: 1209278955
+- QQ Group: 967323892
+
 ## License
 
 [MIT](LICENSE)
