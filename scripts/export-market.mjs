@@ -287,7 +287,8 @@ if (fs.existsSync(path.join(themeRoot, "README.md"))) {
     path.join(outRoot, "README.md"),
   );
 }
-for (const doc of ["LICENSE", "CHANGELOG.md"]) {
+// Chinese readme ships alongside the English one (Octop docs convention).
+for (const doc of ["README_CN.md", "LICENSE", "CHANGELOG.md"]) {
   const srcDoc = path.join(themeRoot, doc);
   if (fs.existsSync(srcDoc)) {
     fs.copyFileSync(srcDoc, path.join(outRoot, doc));
