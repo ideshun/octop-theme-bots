@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.zip
+.vite/
+**/.tmp/
+*.tsbuildinfo
+.DS_Store
+coverage/
+market-export/
+.playwright-cli/
