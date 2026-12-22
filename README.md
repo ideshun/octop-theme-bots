@@ -1,42 +1,44 @@
-# Octop Bots Theme
+<p align="center">
+  <strong>Octop Bots Theme</strong>
+</p>
 
-[English](#english) | [中文](#中文)
+<p align="center">
+  <b>English</b> · <a href="README_CN.md">中文</a>
+</p>
 
-<a id="english"></a>
+A shadcn-crafted **three-column Bots workspace theme** for Octop, focused on experts and 100% aligned with the Octop console UI.
 
-## English
+- **Left** — expert sidebar with per-expert session trees, pinning, forking, renaming, live work-status badges, and a persistent active-session row even when experts are collapsed.
+- **Center** — chat stage with streaming process blocks (decision / tool / reasoning), turn timelines, and a composer aligned pixel-perfect with message avatars at any width.
+- **Right** — inspector panel (files / git / terminal / trajectory) with plain inspector-style headers; rail panel switches replace instead of accumulating tabs.
+- Adaptive everywhere: composer context tags degrade through three fit tiers (full → icon stack → icon-only model chip) by tag count and measured width; model picker and usage pills collapse to icons on narrow columns.
+- Full settings console modal, zh/en i18n across the shell, and a far-right feature rail for quick access.
 
-A shadcn-crafted three-column Bots workspace theme for Octop, focused on
-experts and 100% aligned with the Octop console UI.
+![preview](preview.svg)
 
-- Three columns: expert sidebar, chat stage, inspector panel, plus a
-  far-right feature rail for files / git / terminal / trajectory.
-- Adaptive composer tags, compact-model toolbar, dock panels with plain
-  inspector-style headers, settings console modal, and more.
-- Built with React 19, Tailwind CSS v4, and the `@base-ui/react` component
-  set; ships as a complete Octop frontend (not a CSS skin).
-
-### Install
+## Install
 
 Requires Node.js >= 20 and a running Octop server (default port 8088).
 
 ```bash
-cd themes/octop-bots
+git clone https://github.com/ideshun/octop-theme-bots.git
+cd octop-theme-bots
 npm install
 npm run build
 ```
 
-Then copy the theme directory (with `theme.json`, `preview.svg`, and the
-built `dist/`) into your Octop themes directory:
+Then copy the theme directory (with `theme.json`, `preview.svg`, and the built `dist/`) into your Octop themes directory:
 
 ```bash
 mkdir -p ~/.octop/themes
-cp -R themes/octop-bots ~/.octop/themes/octop-bots
+cp -R . ~/.octop/themes/octop-bots
 ```
 
 Open Octop → Settings → Themes, click **Use** on _Octop Bots_, and refresh.
 
-### Develop
+> Also being submitted to the [OctopMarketplace](https://github.com/jubaoliang/OctopMarketplace) themes catalog.
+
+## Develop
 
 ```bash
 npm run dev        # Vite dev server; /api and /ws proxy to 127.0.0.1:8088
@@ -47,11 +49,22 @@ npm run test       # vitest
 The workspace has two packages: `packages/app` (the frontend) and
 `packages/ui` (shared shadcn-style components, published as `@octop/ui`).
 
-### Layout
+### Marketplace snapshot
+
+`npm run export:market` writes an npm-workspaces snapshot to `market-export/`:
+pnpm catalog versions resolved to exact versions, tests and build output
+stripped, upstream directory rules validated. Verify it with plain npm:
+
+```bash
+cd market-export && npm install && npm run build
+```
+
+## Layout
 
 ```
 packages/app/    React frontend (Vite + Tailwind v4)
 packages/ui/     Shared UI kit (@octop/ui)
+scripts/         Preview sync, zip packaging, marketplace export
 theme.json       Octop runtime manifest
 preview.svg      Theme preview image
 ```
@@ -59,53 +72,14 @@ preview.svg      Theme preview image
 `npm run build` writes `index.html` and assets into `dist/`, which matches
 the `entry` declared in `theme.json`. Build output is not committed.
 
-<a id="中文"></a>
+## Compatibility
 
-## 中文
+|                 |                                              |
+| --------------- | -------------------------------------------- |
+| Octop           | >= 1.0.3 (`min_octop_version`)               |
+| Node.js         | >= 20                                        |
+| Package manager | pnpm >= 12 < 13 (dev) / npm (snapshot build) |
 
-基于 shadcn 打造的三栏式 Bots 工作台主题,把重点聚焦到专家,与 Octop 控制台界面 100% 对齐。
+## License
 
-- 三栏布局:专家侧栏、会话主舞台、检查器面板,另有最右侧功能栏(文件 / Git / 终端 / 执行轨迹)。
-- 自适应的输入区标签、窄屏模型选择、带纯标题风格头部的停靠面板、设置中心弹窗等。
-- 基于 React 19、Tailwind CSS v4 与 `@base-ui/react` 组件库;是完整的 Octop 前端(非纯 CSS 皮肤)。
-
-### 安装
-
-需要 Node.js >= 20 与运行中的 Octop 服务(默认端口 8088)。
-
-```bash
-cd themes/octop-bots
-npm install
-npm run build
-```
-
-然后把主题目录(含 `theme.json`、`preview.svg` 与构建产物 `dist/`)复制到 Octop 主题目录:
-
-```bash
-mkdir -p ~/.octop/themes
-cp -R themes/octop-bots ~/.octop/themes/octop-bots
-```
-
-打开 Octop → 设置 → 主题,点击 _Octop Bots_ 的「使用」,刷新页面即可。
-
-### 开发
-
-```bash
-npm run dev        # Vite 开发服务器;/api 与 /ws 代理到 127.0.0.1:8088
-npm run typecheck  # tsc -b
-npm run test       # vitest
-```
-
-工作区包含两个包:`packages/app`(前端)与 `packages/ui`(共享 shadcn 风格组件,包名 `@octop/ui`)。
-
-### 目录结构
-
-```
-packages/app/    React 前端(Vite + Tailwind v4)
-packages/ui/     共享 UI 组件库(@octop/ui)
-theme.json       Octop 运行时清单
-preview.svg      主题预览图
-```
-
-`npm run build` 会把 `index.html` 与资源写入 `dist/`,与 `theme.json` 声明的
-`entry` 一致。构建产物不提交到仓库。
+[MIT](LICENSE)
