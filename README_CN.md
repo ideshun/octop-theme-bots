@@ -16,6 +16,8 @@
 
 ![预览](preview.svg)
 
+![会话主舞台](docs/screenshot-chat.png)
+
 ## 安装
 
 需要 Node.js >= 20 与运行中的 Octop 服务（默认端口 8088）。

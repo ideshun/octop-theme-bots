@@ -16,6 +16,8 @@ A shadcn-crafted **three-column Bots workspace theme** for Octop, focused on exp
 
 ![preview](preview.svg)
 
+![chat stage](docs/screenshot-chat.png)
+
 ## Install
 
 Requires Node.js >= 20 and a running Octop server (default port 8088).
