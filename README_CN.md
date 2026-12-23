@@ -33,7 +33,7 @@ npm run build
 
 ```bash
 mkdir -p ~/.octop/themes
-cp -R . ~/.octop/themes/octop-bots-pro
+cp -R . ~/.octop/themes/bots-pro
 ```
 
 打开 Octop → 设置 → 主题，点击 _Octop Bots Pro_ 的「使用」，刷新页面即可。

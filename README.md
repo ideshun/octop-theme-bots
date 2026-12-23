@@ -33,7 +33,7 @@ Then copy the theme directory (with `theme.json`, `preview.svg`, and the built `
 
 ```bash
 mkdir -p ~/.octop/themes
-cp -R . ~/.octop/themes/octop-bots-pro
+cp -R . ~/.octop/themes/bots-pro
 ```
 
 Open Octop → Settings → Themes, click **Use** on _Octop Bots Pro_, and refresh.
