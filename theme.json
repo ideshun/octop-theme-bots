@@ -1,6 +1,6 @@
 {
-  "id": "octop-bots",
-  "name": "Octop Bots",
+  "id": "octop-bots-pro",
+  "name": "Octop Bots Pro",
   "version": "0.1.0",
   "entry": "dist",
   "author": "ideshun",

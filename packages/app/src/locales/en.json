@@ -7606,8 +7606,8 @@
     "envOverride": "OCTOP_THEME={{name}} overrides the config file, so the theme cannot be switched here.",
     "totalCount": "{{count}} themes",
     "themeCatalog": {
-      "octop-bots": {
-        "name": "Octop Bots",
+      "octop-bots-pro": {
+        "name": "Octop Bots Pro",
         "description": "Shadcn-crafted 3-column Bots workspace theme focused on experts, with 100% Octop console parity."
       }
     }

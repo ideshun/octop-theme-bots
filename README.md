@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Octop Bots Theme</strong>
+  <strong>Octop Bots Pro Theme</strong>
 </p>
 
 <p align="center">
@@ -33,10 +33,10 @@ Then copy the theme directory (with `theme.json`, `preview.svg`, and the built `
 
 ```bash
 mkdir -p ~/.octop/themes
-cp -R . ~/.octop/themes/octop-bots
+cp -R . ~/.octop/themes/octop-bots-pro
 ```
 
-Open Octop → Settings → Themes, click **Use** on _Octop Bots_, and refresh.
+Open Octop → Settings → Themes, click **Use** on _Octop Bots Pro_, and refresh.
 
 > Also being submitted to the [OctopMarketplace](https://github.com/jubaoliang/OctopMarketplace) themes catalog.
 

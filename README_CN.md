@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Octop Bots 主题</strong>
+  <strong>Octop Bots Pro 主题</strong>
 </p>
 
 <p align="center">
@@ -33,10 +33,10 @@ npm run build
 
 ```bash
 mkdir -p ~/.octop/themes
-cp -R . ~/.octop/themes/octop-bots
+cp -R . ~/.octop/themes/octop-bots-pro
 ```
 
-打开 Octop → 设置 → 主题，点击 _Octop Bots_ 的「使用」，刷新页面即可。
+打开 Octop → 设置 → 主题，点击 _Octop Bots Pro_ 的「使用」，刷新页面即可。
 
 > 同时正在向上游 [OctopMarketplace](https://github.com/jubaoliang/OctopMarketplace) 主题目录提交收录。
 

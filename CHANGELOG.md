@@ -8,7 +8,7 @@ adheres to Semantic Versioning.
 
 ### Added
 
-- Initial release of the Octop Bots theme: a shadcn-crafted three-column
+- Initial release of the Octop Bots Pro theme: a shadcn-crafted three-column
   Bots workspace (expert sidebar / chat stage / inspector panel) with a
   far-right feature rail for files, git, terminal, and trajectory.
 - Adaptive composer tag tiers (model chip standalone, context stack

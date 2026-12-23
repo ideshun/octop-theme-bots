@@ -57,7 +57,7 @@ function readResolvedVersions() {
 // Manifest rewriting
 // ---------------------------------------------------------------------------
 
-const THEME_ID = "octop-bots"; // must equal directory name + theme.json id
+const THEME_ID = "octop-bots-pro"; // must equal directory name + theme.json id
 
 function resolveDeps(deps, versions, importerName) {
   const resolved = {};
@@ -203,7 +203,7 @@ function validate(outRoot, themeManifest) {
     problems.push("package.json version must equal theme.json version");
   }
   if (themeManifest.id !== THEME_ID)
-    problems.push('theme.json id must be "octop-bots"');
+    problems.push('theme.json id must be "octop-bots-pro"');
   if (rootPkg.name !== themeManifest.id) {
     problems.push("package.json name must equal theme.json id");
   }
