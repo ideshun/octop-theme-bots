@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Dropdown, Tooltip } from "@/ui";
-import type { MenuProps } from "@/ui";
-import { Button, cn } from "@octop/ui";
+import {
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  cn,
+} from "@octop/ui";
 import {
   Bot,
   ChevronsDownUp,
@@ -35,7 +43,6 @@ import { useSessionWorkIds } from "../../pages/Chat/hooks/useSessionWorkIds";
 import { canEditExpertFromChat } from "../../pages/Chat/components/canEditExpertFromChat";
 import { deleteConversation } from "../../pages/Chat/utils/deleteConversation";
 import { useBotsWorkspace } from "../shell/BotsWorkspaceContext";
-import { useTheme } from "../../context/ThemeContext";
 import CurrentVersionBadge from "../../components/CurrentVersionBadge";
 import { publicUrl } from "../../utils/publicUrl";
 import BotRowItem from "./BotRowItem";
@@ -86,7 +93,6 @@ export default function BotsSidebar({
   const location = useLocation();
   const user = useCurrentUser();
   const serverTimezone = useServerTimezone();
-  const { isDark } = useTheme();
   const {
     agents,
     activeAgentId,
@@ -111,6 +117,8 @@ export default function BotsSidebar({
   const [query, setQuery] = useState("");
   const [filterMode, setFilterMode] = useState<BotFilterMode>("all");
   const [threadCache, setThreadCache] = useState<Record<string, Session[]>>({});
+  const threadCacheRef = useRef(threadCache);
+  threadCacheRef.current = threadCache;
   const [loadingMap, setLoadingMap] = useState<Record<string, boolean>>({});
   const inFlightRef = useRef<Set<string>>(new Set());
 
@@ -167,7 +175,7 @@ export default function BotsSidebar({
     async (agentId: string, opts?: { force?: boolean }) => {
       if (!agentId) return;
       if (inFlightRef.current.has(agentId)) return;
-      if (!opts?.force && threadCache[agentId] !== undefined) return;
+      if (!opts?.force && threadCacheRef.current[agentId] !== undefined) return;
       inFlightRef.current.add(agentId);
       setLoadingMap((prev) => ({ ...prev, [agentId]: true }));
       try {
@@ -188,7 +196,7 @@ export default function BotsSidebar({
         setLoadingMap((prev) => ({ ...prev, [agentId]: false }));
       }
     },
-    [threadCache],
+    [],
   );
 
   // Lazy-load threads ONLY for the active Bot and explicitly expanded Bots
@@ -231,18 +239,12 @@ export default function BotsSidebar({
     return onSessionEvent((event) => {
       if (event.kind !== "turnSettled") return;
       void refreshAgents({ silent: true });
-      for (const cachedId of Object.keys(threadCache)) {
+      for (const cachedId of Object.keys(threadCacheRef.current)) {
         if (cachedId === resolvedAgentId && activeLiveSessions) continue;
         void fetchThreadsForBot(cachedId, { force: true });
       }
     });
-  }, [
-    activeLiveSessions,
-    fetchThreadsForBot,
-    refreshAgents,
-    resolvedAgentId,
-    threadCache,
-  ]);
+  }, [activeLiveSessions, fetchThreadsForBot, refreshAgents, resolvedAgentId]);
 
   // Chat-ready Bots (running experts, teams, managed, bridge shadows)
   const chatReadyAgents = useMemo(
@@ -461,7 +463,7 @@ export default function BotsSidebar({
   );
 
   const canCreateExperts = userCan(user, "experts");
-  const createMenuItems: MenuProps["items"] = useMemo(
+  const createMenuItems = useMemo(
     () => [
       {
         key: "template",
@@ -491,6 +493,11 @@ export default function BotsSidebar({
     [openCreateBotDrawer, t],
   );
 
+  const handleCreateSuperTeam = useCallback(
+    () => openCreateBotDrawer("super-team"),
+    [openCreateBotDrawer],
+  );
+
   const renderBotItem = (agent: OctopAgent, variant: "hero" | "row") => (
     <BotRowItem
       key={agent.agent_id}
@@ -511,7 +518,7 @@ export default function BotsSidebar({
       onNewChat={handleNewChat}
       onTogglePrimary={togglePrimaryAgent}
       onEditBot={openEditBotDrawer}
-      onCreateSuperTeam={() => openCreateBotDrawer("super-team")}
+      onCreateSuperTeam={handleCreateSuperTeam}
       onSelectSession={handleSelectSession}
       onRenameSession={handleRenameSession}
       onPinSession={handlePinSession}
@@ -528,9 +535,9 @@ export default function BotsSidebar({
   return (
     <div
       data-slot="bots-sidebar"
-      className="flex h-full min-h-0 w-full flex-col bg-background text-foreground"
+      className="flex h-full min-h-0 w-full flex-col bg-sidebar text-foreground"
     >
-      {/* Top macOS traffic-light safe inset + main LOGO (horizontal wordmark) */}
+      {/* Top macOS traffic-light safe inset + main LOGO (both variants mounted for zero-flicker theme switch) */}
       <div
         className="flex shrink-0 items-center gap-1.5"
         style={{
@@ -540,13 +547,14 @@ export default function BotsSidebar({
         }}
       >
         <img
-          src={
-            isDark
-              ? publicUrl("logo_horizontal_white.png")
-              : publicUrl("logo_horizontal_dark.png")
-          }
+          src={publicUrl("logo_horizontal_dark.png")}
           alt="Octop"
-          className="h-7 w-auto max-w-full min-w-0 shrink object-contain object-left"
+          className="h-7 w-auto max-w-full min-w-0 shrink object-contain object-left dark:hidden"
+        />
+        <img
+          src={publicUrl("logo_horizontal_white.png")}
+          alt="Octop"
+          className="hidden h-7 w-auto max-w-full min-w-0 shrink object-contain object-left dark:block"
         />
         {!isMobile && (
           /* Let the version badge shrink without squeezing the wordmark. */
@@ -556,140 +564,156 @@ export default function BotsSidebar({
         )}
       </div>
 
-      {/* Header: Search + Filter tabs with trailing actions */}
-      <div className="flex shrink-0 flex-col gap-2 px-3 pt-1 pb-2">
-        {/* Search Input */}
-        <div className="relative flex items-center">
-          <Search
-            size={13}
-            strokeWidth={1.8}
-            className="pointer-events-none absolute left-2.5 text-muted-foreground"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t(
-              "botsTheme.sidebar.searchPlaceholder",
-              "搜索专家或会话…",
-            )}
-            className="h-8 w-full rounded-lg border border-border/80 bg-background/80 pr-7 pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:bg-background"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label={t("common.close", "清空")}
-              className="absolute right-2 inline-flex size-4 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground hover:text-foreground"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
-
-        {/* Compact Filter Pills + Collapse All / Quick New Expert */}
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(
-              [
-                {
-                  id: "all",
-                  label: t("botsTheme.sidebar.filterAll", "全部"),
-                },
-                {
-                  id: "experts",
-                  label: t("botsTheme.sidebar.filterExperts", "专家"),
-                },
-                {
-                  id: "teams",
-                  label: t("botsTheme.sidebar.filterTeams", "团队"),
-                },
-                {
-                  id: "cloud",
-                  label: t("botsTheme.sidebar.filterCloud", "云端"),
-                },
-                {
-                  id: "unread",
-                  label: t("botsTheme.sidebar.filterUnread", "未读"),
-                },
-              ] as const
-            ).map((tab) => (
+      {/* Header: Search + Quick Actions on row 1, full-width Filter Pills on row 2 */}
+      <div className="flex shrink-0 flex-col gap-2.5 px-3 pt-1 pb-1">
+        {/* Search Input + Collapse All / New Expert */}
+        <div className="flex items-center gap-1.5">
+          <div className="relative flex min-w-0 flex-1 items-center">
+            <Search
+              size={14}
+              strokeWidth={1.8}
+              className="pointer-events-none absolute left-2.5 text-muted-foreground"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t(
+                "botsTheme.sidebar.searchPlaceholder",
+                "搜索专家或会话…",
+              )}
+              className="h-8 w-full rounded-lg border border-border/80 bg-background pr-7 pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
+            />
+            {query && (
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setFilterMode(tab.id)}
-                className={cn(
-                  "shrink-0 cursor-pointer rounded-md border-0 px-1 py-1 text-[12px] font-medium transition-colors",
-                  filterMode === tab.id
-                    ? "bg-sidebar-accent text-foreground"
-                    : "bg-transparent text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground",
-                )}
+                onClick={() => setQuery("")}
+                aria-label={t("common.close", "清空")}
+                className="absolute right-2 inline-flex size-4 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground hover:text-foreground"
               >
-                {tab.label}
+                <X size={12} />
               </button>
-            ))}
+            )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-0.5">
-            <Tooltip
-              title={
-                allCollapsed
-                  ? t("botsTheme.sidebar.expandAll", "展开会话")
-                  : t("botsTheme.sidebar.collapseAll", "一键折叠全部会话")
-              }
-              placement="bottom"
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-                onClick={onToggleCollapseAll}
-                aria-label={
-                  allCollapsed
-                    ? t("botsTheme.sidebar.expandAll", "展开会话")
-                    : t("botsTheme.sidebar.collapseAll", "一键折叠全部会话")
+          <div className="-mr-1 flex shrink-0 items-center gap-0.5">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 shrink-0 rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                    onClick={onToggleCollapseAll}
+                    aria-label={
+                      allCollapsed
+                        ? t("botsTheme.sidebar.expandAll", "展开会话")
+                        : t("botsTheme.sidebar.collapseAll", "一键折叠全部会话")
+                    }
+                  >
+                    {allCollapsed ? (
+                      <ChevronsUpDown size={15} strokeWidth={1.8} />
+                    ) : (
+                      <ChevronsDownUp size={15} strokeWidth={1.8} />
+                    )}
+                  </Button>
                 }
-              >
-                {allCollapsed ? (
-                  <ChevronsUpDown size={15} strokeWidth={1.8} />
-                ) : (
-                  <ChevronsDownUp size={15} strokeWidth={1.8} />
-                )}
-              </Button>
+              />
+              <TooltipContent side="bottom">
+                {allCollapsed
+                  ? t("botsTheme.sidebar.expandAll", "展开会话")
+                  : t("botsTheme.sidebar.collapseAll", "一键折叠全部会话")}
+              </TooltipContent>
             </Tooltip>
 
             {canCreateExperts && (
-              <Dropdown
-                menu={{ items: createMenuItems }}
-                trigger={["click"]}
-                placement="bottomRight"
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7 rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-                  title={t("botsTheme.sidebar.newBot", "新建专家")}
-                  aria-label={t("botsTheme.sidebar.newBot", "新建专家")}
-                >
-                  <Plus size={16} strokeWidth={2} />
-                </Button>
-              </Dropdown>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-7 shrink-0 rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                      title={t("botsTheme.sidebar.newBot", "新建专家")}
+                      aria-label={t("botsTheme.sidebar.newBot", "新建专家")}
+                    >
+                      <Plus size={16} strokeWidth={2} />
+                    </Button>
+                  }
+                />
+                <MenuContent side="bottom" align="end" className="w-44">
+                  {createMenuItems.map((item) => (
+                    <MenuItem
+                      key={item.key}
+                      onClick={item.onClick}
+                      className="gap-2 text-[13px]"
+                    >
+                      <span className="shrink-0 text-muted-foreground">
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </MenuItem>
+                  ))}
+                </MenuContent>
+              </Menu>
             )}
           </div>
+        </div>
+
+        {/* Full-width Filter Pills — never truncates "未读" at default 272px width */}
+        <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(
+            [
+              {
+                id: "all",
+                label: t("botsTheme.sidebar.filterAll", "全部"),
+              },
+              {
+                id: "experts",
+                label: t("botsTheme.sidebar.filterExperts", "专家"),
+              },
+              {
+                id: "teams",
+                label: t("botsTheme.sidebar.filterTeams", "团队"),
+              },
+              {
+                id: "cloud",
+                label: t("botsTheme.sidebar.filterCloud", "云端"),
+              },
+              {
+                id: "unread",
+                label: t("botsTheme.sidebar.filterUnread", "未读"),
+              },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterMode(tab.id)}
+              className={cn(
+                "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md border-0 px-2 text-xs font-medium transition-colors",
+                filterMode === tab.id
+                  ? "bg-sidebar-accent text-foreground"
+                  : "bg-transparent text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground",
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Scrollable Bots & Threads Area */}
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 py-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2.5 pt-0.5 pb-1">
         {primaryBot && (
           <div className="shrink-0">{renderBotItem(primaryBot, "hero")}</div>
         )}
 
         {primaryBot && regularBots.length > 0 && (
           <div className="flex items-center gap-2 px-1.5 pt-1">
-            <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               {t("botsTheme.sidebar.allBots", "专家")}
             </span>
             <span className="h-px flex-1 bg-border/80" />
@@ -728,7 +752,7 @@ export default function BotsSidebar({
         {appItems.length > 0 && (
           <>
             <div className="flex items-center gap-2 px-1.5 pt-1">
-              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 {t("botsTheme.menu.apps", "应用")}
               </span>
               <span className="h-px flex-1 bg-border/80" />
@@ -748,7 +772,7 @@ export default function BotsSidebar({
                     }
                   }}
                   className={cn(
-                    "group/app relative flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-sm transition-colors",
+                    "group/app relative flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors",
                     selectedRouteKey === app.key
                       ? "bg-sidebar-accent font-medium text-foreground"
                       : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",

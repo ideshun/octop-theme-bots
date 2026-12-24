@@ -1,3 +1,4 @@
+import { memo } from "react";
 import ChatPage from "../../pages/Chat";
 
 export interface BotsChatStageProps {
@@ -11,7 +12,7 @@ export interface BotsChatStageProps {
  * Bots workspace mounted underneath SettingsConsoleModal never drops or resets
  * the active Bot, thread, messages, or streaming WebSocket state.
  */
-export default function BotsChatStage({
+const BotsChatStage = memo(function BotsChatStage({
   agentId,
   threadId,
 }: BotsChatStageProps) {
@@ -23,4 +24,6 @@ export default function BotsChatStage({
       <ChatPage routeParamsOverride={{ agentId, threadId }} />
     </main>
   );
-}
+});
+
+export default BotsChatStage;

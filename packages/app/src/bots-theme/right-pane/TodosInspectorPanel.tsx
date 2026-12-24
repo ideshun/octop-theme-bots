@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge, cn } from "@octop/ui";
-import { Tooltip } from "@/ui";
+import { Badge, Tooltip, TooltipContent, TooltipTrigger, cn } from "@octop/ui";
 import { message } from "@/utils/message";
 import {
   CheckCircle2,
@@ -252,17 +251,25 @@ export default function TodosInspectorPanel() {
                     </div>
                   </div>
                   {composer && (
-                    <Tooltip
-                      title={t("botsTheme.todos.followUp", "追问此待办")}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => askAboutTodo(item)}
-                        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-background p-0 text-muted-foreground opacity-0 transition-opacity group-hover/todo:opacity-100 hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:opacity-100"
-                        aria-label={t("botsTheme.todos.followUp", "追问此待办")}
-                      >
-                        <MessageSquarePlus className="size-3.5" />
-                      </button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            onClick={() => askAboutTodo(item)}
+                            className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-background p-0 text-muted-foreground opacity-0 transition-opacity group-hover/todo:opacity-100 hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:opacity-100"
+                            aria-label={t(
+                              "botsTheme.todos.followUp",
+                              "追问此待办",
+                            )}
+                          >
+                            <MessageSquarePlus className="size-3.5" />
+                          </button>
+                        }
+                      />
+                      <TooltipContent side="top">
+                        {t("botsTheme.todos.followUp", "追问此待办")}
+                      </TooltipContent>
                     </Tooltip>
                   )}
                 </li>

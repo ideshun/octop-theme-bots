@@ -619,27 +619,29 @@ html[data-theme="dark"]
   background: rgba(255, 255, 255, 0.24) !important;
 }
 
-/* Bots workspace surfaces: unified with the stage background for a cohesive
-   white canvas; hairline dividers (border-border/60) carry the separation. */
+/* Bots workspace surfaces: symmetric three-tier hierarchy so left/right rails
+   gently frame the center conversation stage in both light and dark modes. */
 [data-slot="bots-app-shell"] {
-  --bots-sidebar-surface: #ffffff;
+  --bots-sidebar-surface: #f7f7f8;
   --bots-stage-surface: #ffffff;
-  --bots-inspector-surface: #ffffff;
-  --bots-feature-surface: #ffffff;
+  --bots-inspector-surface: #fafafa;
+  --bots-feature-surface: #f7f7f8;
   background: var(--bots-stage-surface);
   text-rendering: optimizeLegibility;
 }
 
 html[data-theme="dark"] [data-slot="bots-app-shell"] {
-  --bots-sidebar-surface: #0c0c0e;
-  --bots-stage-surface: #0c0c0e;
-  --bots-inspector-surface: #0c0c0e;
-  --bots-feature-surface: #0c0c0e;
+  --bots-sidebar-surface: #18181b;
+  --bots-stage-surface: #111113;
+  --bots-inspector-surface: #151518;
+  --bots-feature-surface: #18181b;
 }
 
 [data-slot="bots-left-column"],
+[data-slot="bots-sidebar"],
+[data-slot="bots-sidebar-footer"],
 [data-slot="bots-settings-modal-root"] aside {
-  background: var(--bots-sidebar-surface, #ffffff);
+  background: var(--bots-sidebar-surface, #f7f7f8);
 }
 
 [data-slot="bots-chat-stage"],
@@ -650,11 +652,11 @@ html[data-theme="dark"] [data-slot="bots-app-shell"] {
 
 [data-slot="bots-inspector-slot"],
 [data-slot="bots-inspector-slot"] > div {
-  background: var(--bots-inspector-surface, #ffffff);
+  background: var(--bots-inspector-surface, #fafafa);
 }
 
 [data-slot="bots-feature-rail"] {
-  background: var(--bots-feature-surface, #ffffff);
+  background: var(--bots-feature-surface, #f7f7f8);
 }
 
 [data-slot="bots-inspector-slot"] .overflow-y-auto,
@@ -668,6 +670,14 @@ html[data-theme="dark"] [data-slot="bots-app-shell"] {
 
 html[data-theme="dark"] [data-bots-settings-modal="true"] {
   box-shadow: 0 24px 64px -28px rgba(0, 0, 0, 0.72);
+}
+
+[data-slot="bots-app-shell"][data-resizing="true"] {
+  user-select: none;
+}
+
+[data-slot="bots-app-shell"][data-resizing="true"] iframe {
+  pointer-events: none;
 }
 
 [data-slot="bots-app-shell"] ::selection,

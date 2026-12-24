@@ -107,7 +107,7 @@ export interface BotsWorkspaceContextValue {
   isMobile: boolean;
   isCompactDesktop: boolean; // < 1280px
   sidebarWidth: number;
-  setSidebarWidth: (width: number) => void;
+  setSidebarWidth: (width: number, persist?: boolean) => void;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   mobileSidebarOpen: boolean;
@@ -120,7 +120,7 @@ export interface BotsWorkspaceContextValue {
   openInspectorPanel: (panel: InspectorPanelId) => void;
   toggleInspectorPanel: (panel: InspectorPanelId) => void;
   inspectorWidth: number;
-  setInspectorWidth: (width: number) => void;
+  setInspectorWidth: (width: number, persist?: boolean) => void;
 
   // Settings Console Modal
   settingsModalOpen: boolean;

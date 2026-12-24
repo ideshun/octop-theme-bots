@@ -1,8 +1,8 @@
-/* Dark chat column and dock panel sit slightly below the sidebar (#1b1b1c). */
+/* Dark chat column and dock panel inherit Bots stage surface when present. */
 html[data-theme="dark"] .chat-main,
 html[data-theme="dark"] [data-dock-panel] {
-  --background: #151517;
-  background-color: #151517;
+  --background: var(--bots-stage-surface, #151517);
+  background-color: var(--bots-stage-surface, #151517);
 }
 
 @keyframes chatBrowserTakeoverPulse {
@@ -151,10 +151,10 @@ html[data-theme="dark"] [data-dock-panel] {
       var(--chat-column-max, 960px) + var(--chat-msg-avatar-slot, 32px) + 2 *
         var(--chat-msg-gutter, 0px) + 24px
     );
-    /* 容器变窄（未被 --chat-composer-max 封顶）时，消息区两侧还要多出滚动条槽（每侧 10px，
-       对应 .messageList::-webkit-scrollbar 宽度）+ 头像在 slot 内的缩进（(32-24)/2=4px）；
+    /* 容器变窄（未被 --chat-composer-max 封顶）时，消息区两侧还要多出滚动条槽（每侧 5px，
+       与 layout.css 全局 ::-webkit-scrollbar 宽度一致）+ 头像在 slot 内的缩进（(32-24)/2=4px）；
        输入框外层留白同步补齐，边缘继续与头像外缘对齐 */
-    --chat-composer-pad-x: calc(var(--chat-column-pad-x, 16px) + 14px);
+    --chat-composer-pad-x: calc(var(--chat-column-pad-x, 16px) + 9px);
   }
 
   .chat-page:has([data-group][data-resizing]) iframe {
@@ -399,25 +399,7 @@ html[data-theme="dark"] [data-dock-panel] {
   }
 }
 
-/* 消息区滚动条必须放在 @layer 之外：layout.css 的全局 ::-webkit-scrollbar 是
-   unlayered 规则（5px），layered 规则无论特异性多高都会被它覆盖。 */
-.messageList::-webkit-scrollbar {
-  width: 10px;
-}
-
-.messageList::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.messageList::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 5px;
-}
-
-.messageList::-webkit-scrollbar-thumb:hover {
-  background: var(--muted-foreground);
-}
-
+/* 消息区滚动条统一沿用 layout.css 的全局 5px 细滚动条，仅在移动端隐藏 */
 @media (max-width: 767px) {
   .messageList {
     scrollbar-gutter: auto;

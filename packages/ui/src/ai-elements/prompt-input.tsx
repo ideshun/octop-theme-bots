@@ -166,7 +166,7 @@ const PromptInputSubmit = React.forwardRef<
         size={size}
         data-slot="ai-prompt-input-submit"
         className={cn(
-          "size-8 rounded-[10px] transition-[opacity,background-color,box-shadow,transform] duration-150 ease-[var(--octop-ease)] active:enabled:scale-95",
+          "size-8 rounded-[10px] transition-[opacity,background-color,box-shadow] duration-150 ease-[var(--octop-ease)]",
           className,
         )}
         {...props}

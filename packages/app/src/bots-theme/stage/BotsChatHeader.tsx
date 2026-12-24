@@ -1,9 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Dropdown, Switch, Tooltip } from "@/ui";
-import type { MenuProps } from "@/ui";
-import { Button, cn } from "@octop/ui";
 import {
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Switch,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  cn,
+} from "@octop/ui";
+import {
+  Brain,
   GitFork,
   Link2,
   PanelLeftOpen,
@@ -102,108 +113,6 @@ export default function BotsChatHeader({
   const canShare = Boolean(onShare) && owned;
   const canContribute = Boolean(onContribute) && owned;
 
-  const menuItems: MenuProps["items"] = useMemo(() => {
-    const items: NonNullable<MenuProps["items"]> = [
-      {
-        key: "collapse-thinking",
-        label: t("chat.collapseThinking", "折叠思考过程"),
-        title: t("chat.collapseThinkingHint"),
-        icon: (
-          <Switch
-            size="small"
-            checked={collapseThinking}
-            tabIndex={-1}
-            aria-label={t("chat.collapseThinking", "折叠思考过程")}
-          />
-        ),
-        onClick: () => setCollapseThinking(!collapseThinking),
-      },
-    ];
-
-    if (session) {
-      items.push({ type: "divider" });
-      if (onPin) {
-        items.push({
-          key: "pin",
-          label: session.pinned
-            ? t("chat.unpin", "取消置顶")
-            : t("chat.pin", "置顶"),
-          icon: session.pinned ? <PinOff size={14} /> : <Pin size={14} />,
-          onClick: () => onPin(session.id, !session.pinned),
-        });
-      }
-      if (onFork) {
-        items.push({
-          key: "fork",
-          label: t("chat.fork", "分叉会话"),
-          icon: <GitFork size={14} />,
-          disabled: forkDisabled,
-          title:
-            forkDisabled && forkDisabledHint ? forkDisabledHint : undefined,
-          onClick: () => onFork(session.id),
-        });
-      }
-      if (canShare) {
-        items.push({
-          key: "share",
-          label: t("chat.publicShare.action", "公开分享"),
-          icon: <Link2 size={14} />,
-          onClick: () => onShare?.(),
-        });
-      }
-      if (canContribute) {
-        items.push({
-          key: "contribute",
-          label: session.contributed
-            ? t("chat.uncontribute", "取消共享")
-            : t("chat.contribute", "共享给成员"),
-          icon: <Share2 size={14} />,
-          onClick: () => onContribute?.(!session.contributed),
-        });
-      }
-      if (onRename && owned) {
-        items.push({
-          key: "rename",
-          label: t("botsTheme.header.renameSession", "重命名会话"),
-          icon: <Pencil size={14} />,
-          onClick: () => setIsEditing(true),
-        });
-      }
-      if (onDelete && owned) {
-        items.push({ type: "divider" });
-        items.push({
-          key: "delete",
-          label: t("botsTheme.header.deleteSession", "删除会话"),
-          icon: <Trash2 size={14} />,
-          danger: true,
-          onClick: () => {
-            confirmDeleteConversation(t, (compact) =>
-              onDelete(session.id, compact),
-            );
-          },
-        });
-      }
-    }
-
-    return items;
-  }, [
-    canContribute,
-    canShare,
-    collapseThinking,
-    forkDisabled,
-    forkDisabledHint,
-    onContribute,
-    onDelete,
-    onFork,
-    onPin,
-    onRename,
-    onShare,
-    owned,
-    session,
-    setCollapseThinking,
-    t,
-  ]);
-
   const panelToggleLabel = inspectorOpen
     ? t("chat.closeSidePanel", "收起右侧面板")
     : t("chat.openSidePanel", "展开右侧面板");
@@ -232,7 +141,7 @@ export default function BotsChatHeader({
           <button
             type="button"
             onClick={() => openInspectorPanel("info")}
-            className="inline-flex max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 bg-muted/40 px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
+            className="inline-flex h-7 max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border/70 bg-muted/40 px-2 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
             title={agent.name}
           >
             <ExpertIcon
@@ -268,32 +177,36 @@ export default function BotsChatHeader({
                     }
                   }}
                   aria-label={t("botsTheme.header.renameSession", "重命名会话")}
-                  className="h-7 w-[min(360px,100%)] min-w-0 rounded-md border border-input bg-background px-2.5 text-[13.5px] font-medium text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                  className="h-7 w-[min(360px,100%)] min-w-0 rounded-md border border-input bg-background px-2.5 text-sm font-medium text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                 />
               ) : (
                 <>
                   <h1
-                    className="m-0 min-w-0 truncate text-[13.5px] font-medium text-foreground"
+                    className="m-0 min-w-0 truncate text-sm font-medium text-foreground"
                     title={title}
                   >
                     {title}
                   </h1>
                   {owned && onRename && (
-                    <Tooltip
-                      title={t("botsTheme.header.editTitle", "编辑会话标题")}
-                      placement="bottom"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setIsEditing(true)}
-                        aria-label={t(
-                          "botsTheme.header.editTitle",
-                          "编辑会话标题",
-                        )}
-                        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground/75 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                      >
-                        <Pencil size={13} strokeWidth={1.9} />
-                      </button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            onClick={() => setIsEditing(true)}
+                            aria-label={t(
+                              "botsTheme.header.editTitle",
+                              "编辑会话标题",
+                            )}
+                            className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground/75 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          >
+                            <Pencil size={13} strokeWidth={1.9} />
+                          </button>
+                        }
+                      />
+                      <TooltipContent side="bottom">
+                        {t("botsTheme.header.editTitle", "编辑会话标题")}
+                      </TooltipContent>
                     </Tooltip>
                   )}
                   <SessionShareMark
@@ -322,42 +235,150 @@ export default function BotsChatHeader({
 
       {/* Right: Session Settings Dropdown + Right Inspector Panel Toggle */}
       <div className="flex shrink-0 items-center gap-1">
-        <Dropdown
-          menu={{ items: menuItems }}
-          trigger={["click"]}
-          placement="bottomRight"
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-7 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-            title={t("botsTheme.header.sessionSettings", "会话设置")}
-            aria-label={t("botsTheme.header.sessionSettings", "会话设置")}
-          >
-            <SlidersHorizontal size={15} strokeWidth={1.85} />
-          </Button>
-        </Dropdown>
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                title={t("botsTheme.header.sessionSettings", "会话设置")}
+                aria-label={t("botsTheme.header.sessionSettings", "会话设置")}
+              >
+                <SlidersHorizontal size={15} strokeWidth={1.85} />
+              </Button>
+            }
+          />
+          <MenuContent side="bottom" align="end" className="min-w-48">
+            <MenuItem
+              title={t("chat.collapseThinkingHint")}
+              onClick={() => setCollapseThinking(!collapseThinking)}
+              className="justify-between gap-3 text-[13px]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Brain size={14} className="shrink-0 text-muted-foreground" />
+                <span>{t("chat.collapseThinking", "折叠思考过程")}</span>
+              </span>
+              <Switch
+                checked={collapseThinking}
+                tabIndex={-1}
+                aria-hidden
+                className="pointer-events-none scale-75"
+              />
+            </MenuItem>
 
-        <Tooltip title={panelToggleLabel} placement="bottomRight">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "size-7 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground",
-              inspectorOpen && "bg-accent/70 text-foreground",
+            {session && (
+              <>
+                <MenuSeparator />
+                {onPin && (
+                  <MenuItem
+                    onClick={() => onPin(session.id, !session.pinned)}
+                    className="gap-2 text-[13px]"
+                  >
+                    {session.pinned ? <PinOff size={14} /> : <Pin size={14} />}
+                    <span>
+                      {session.pinned
+                        ? t("chat.unpin", "取消置顶")
+                        : t("chat.pin", "置顶")}
+                    </span>
+                  </MenuItem>
+                )}
+                {onFork && (
+                  <MenuItem
+                    disabled={forkDisabled}
+                    title={
+                      forkDisabled && forkDisabledHint
+                        ? forkDisabledHint
+                        : undefined
+                    }
+                    onClick={() => onFork(session.id)}
+                    className="gap-2 text-[13px]"
+                  >
+                    <GitFork size={14} />
+                    <span>{t("chat.fork", "分叉会话")}</span>
+                  </MenuItem>
+                )}
+                {canShare && (
+                  <MenuItem
+                    onClick={() => onShare?.()}
+                    className="gap-2 text-[13px]"
+                  >
+                    <Link2 size={14} />
+                    <span>{t("chat.publicShare.action", "公开分享")}</span>
+                  </MenuItem>
+                )}
+                {canContribute && (
+                  <MenuItem
+                    onClick={() => onContribute?.(!session.contributed)}
+                    className="gap-2 text-[13px]"
+                  >
+                    <Share2 size={14} />
+                    <span>
+                      {session.contributed
+                        ? t("chat.uncontribute", "取消共享")
+                        : t("chat.contribute", "共享给成员")}
+                    </span>
+                  </MenuItem>
+                )}
+                {onRename && owned && (
+                  <MenuItem
+                    onClick={() => setIsEditing(true)}
+                    className="gap-2 text-[13px]"
+                  >
+                    <Pencil size={14} />
+                    <span>
+                      {t("botsTheme.header.renameSession", "重命名会话")}
+                    </span>
+                  </MenuItem>
+                )}
+                {onDelete && owned && (
+                  <>
+                    <MenuSeparator />
+                    <MenuItem
+                      onClick={() => {
+                        confirmDeleteConversation(t, (compact) =>
+                          onDelete(session.id, compact),
+                        );
+                      }}
+                      className="gap-2 text-[13px] text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
+                    >
+                      <Trash2 size={14} />
+                      <span>
+                        {t("botsTheme.header.deleteSession", "删除会话")}
+                      </span>
+                    </MenuItem>
+                  </>
+                )}
+              </>
             )}
-            onClick={() => setInspectorOpen(!inspectorOpen)}
-            aria-label={panelToggleLabel}
-            aria-expanded={inspectorOpen}
-          >
-            {inspectorOpen ? (
-              <PanelRightClose size={16} strokeWidth={1.85} />
-            ) : (
-              <PanelRightOpen size={16} strokeWidth={1.85} />
-            )}
-          </Button>
+          </MenuContent>
+        </Menu>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={cn(
+                  "size-7 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground",
+                  inspectorOpen && "bg-accent/70 text-foreground",
+                )}
+                onClick={() => setInspectorOpen(!inspectorOpen)}
+                aria-label={panelToggleLabel}
+                aria-expanded={inspectorOpen}
+              >
+                {inspectorOpen ? (
+                  <PanelRightClose size={16} strokeWidth={1.85} />
+                ) : (
+                  <PanelRightOpen size={16} strokeWidth={1.85} />
+                )}
+              </Button>
+            }
+          />
+          <TooltipContent side="bottom">{panelToggleLabel}</TooltipContent>
         </Tooltip>
       </div>
     </header>

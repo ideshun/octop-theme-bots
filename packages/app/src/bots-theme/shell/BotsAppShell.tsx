@@ -8,11 +8,21 @@ import {
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@octop/ui";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  TooltipProvider,
+} from "@octop/ui";
 import { ServiceRestartProvider } from "../../context/ServiceRestartContext";
 import { BackupOperationProvider } from "../../context/BackupOperationContext";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
-import { useAgent, type OctopAgent } from "../../context/AgentContext";
+import {
+  selectEnabledExperts,
+  useAgent,
+  type OctopAgent,
+} from "../../context/AgentContext";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useKeyboardOffset } from "../../hooks/useKeyboardOffset";
 import { useDashboardPushToast } from "../../hooks/useDashboardPushToast";
@@ -82,7 +92,7 @@ export default function BotsAppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const user = useCurrentUser();
-  const { activeAgentId } = useAgent();
+  const { agents, activeAgentId } = useAgent();
   const isMobile = useIsMobile();
   const isCompactDesktop = useCompactDesktop(1280);
 
@@ -136,25 +146,57 @@ export default function BotsAppShell() {
     }
   }, [isCompactDesktop]);
 
-  const setSidebarWidth = useCallback((width: number) => {
-    const clamped = Math.min(340, Math.max(272, Math.round(width)));
-    setSidebarWidthState(clamped);
-    try {
-      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(clamped));
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const setSidebarWidth = useCallback(
+    (width: number, persist = true) => {
+      const viewportMax =
+        typeof window !== "undefined" && !isCompactDesktop
+          ? Math.max(
+              272,
+              window.innerWidth -
+                480 -
+                40 -
+                (inspectorOpen ? inspectorWidth : 0),
+            )
+          : 340;
+      const maxAllowed = Math.min(340, viewportMax);
+      const clamped = Math.min(maxAllowed, Math.max(272, Math.round(width)));
+      setSidebarWidthState(clamped);
+      if (persist) {
+        try {
+          localStorage.setItem(SIDEBAR_WIDTH_KEY, String(clamped));
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+    [inspectorOpen, inspectorWidth, isCompactDesktop],
+  );
 
-  const setInspectorWidth = useCallback((width: number) => {
-    const clamped = Math.min(520, Math.max(300, Math.round(width)));
-    setInspectorWidthState(clamped);
-    try {
-      localStorage.setItem(INSPECTOR_WIDTH_KEY, String(clamped));
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const setInspectorWidth = useCallback(
+    (width: number, persist = true) => {
+      const viewportMax =
+        typeof window !== "undefined" && !isCompactDesktop
+          ? Math.max(
+              300,
+              window.innerWidth -
+                480 -
+                40 -
+                (!sidebarCollapsed ? sidebarWidth : 0),
+            )
+          : 520;
+      const maxAllowed = Math.min(520, viewportMax);
+      const clamped = Math.min(maxAllowed, Math.max(300, Math.round(width)));
+      setInspectorWidthState(clamped);
+      if (persist) {
+        try {
+          localStorage.setItem(INSPECTOR_WIDTH_KEY, String(clamped));
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+    [isCompactDesktop, sidebarCollapsed, sidebarWidth],
+  );
 
   const [localSettingsTab, setLocalSettingsTab] =
     useState<LocalSettingsTab | null>(null);
@@ -162,7 +204,13 @@ export default function BotsAppShell() {
   const [createBotKind, setCreateBotKind] =
     useState<BotCreateDrawerKind | null>(null);
   const [editingBot, setEditingBot] = useState<OctopAgent | null>(null);
-  const [threadCache, setThreadCache] = useState<Record<string, Session[]>>({});
+  const threadCacheRef = useRef<Record<string, Session[]>>({});
+  const handleThreadCacheChange = useCallback(
+    (next: Record<string, Session[]>) => {
+      threadCacheRef.current = next;
+    },
+    [],
+  );
 
   const {
     primaryAgentId,
@@ -230,8 +278,12 @@ export default function BotsAppShell() {
   }, [lastChatPath, location.pathname, navigate]);
 
   const toggleCollapseAllBots = useCallback(() => {
-    toggleCollapseAll(chatStageRef.current?.resolvedAgentId ?? activeAgentId);
-  }, [activeAgentId, toggleCollapseAll]);
+    const resolvedId = chatStageRef.current?.resolvedAgentId ?? activeAgentId;
+    const allIds = selectEnabledExperts(agents, resolvedId, {
+      pinActive: false,
+    }).map((a) => a.agent_id);
+    toggleCollapseAll(allIds.length > 0 ? allIds : resolvedId);
+  }, [activeAgentId, agents, toggleCollapseAll]);
 
   const settingsModalOpen = localSettingsTab !== null || !onChatRoute;
 
@@ -241,23 +293,62 @@ export default function BotsAppShell() {
     return parseChatRouteParams(target);
   }, [currentPath, lastChatPath, onChatRoute]);
 
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const handleSidebarResizeStart = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.button !== 0) return;
       e.preventDefault();
+      const shellEl = shellRef.current;
       const startX = e.clientX;
       const startWidth = sidebarWidth;
+      const viewportMax = !isCompactDesktop
+        ? Math.max(
+            272,
+            window.innerWidth - 480 - 40 - (inspectorOpen ? inspectorWidth : 0),
+          )
+        : 340;
+      const maxAllowed = Math.min(340, viewportMax);
+      let latestWidth = startWidth;
+      let rafId = 0;
+
+      if (shellEl) shellEl.dataset.resizing = "true";
+
       beginPointerDragSession({
         pointerId: e.pointerId,
         target: e.currentTarget,
         cursor: "col-resize",
         onMove: (clientX) => {
-          setSidebarWidth(startWidth + (clientX - startX));
+          latestWidth = Math.min(
+            maxAllowed,
+            Math.max(272, Math.round(startWidth + (clientX - startX))),
+          );
+          if (!rafId && shellEl) {
+            rafId = window.requestAnimationFrame(() => {
+              rafId = 0;
+              shellEl.style.setProperty("--bots-sidebar-w", `${latestWidth}px`);
+            });
+          }
         },
-        onEnd: () => undefined,
+        onEnd: () => {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          if (shellEl) {
+            delete shellEl.dataset.resizing;
+            shellEl.style.setProperty("--bots-sidebar-w", `${latestWidth}px`);
+          }
+          setSidebarWidth(latestWidth, true);
+        },
       });
     },
-    [setSidebarWidth, sidebarWidth],
+    [
+      inspectorOpen,
+      inspectorWidth,
+      isCompactDesktop,
+      setSidebarWidth,
+      sidebarWidth,
+    ],
   );
 
   const contextValue = useMemo<BotsWorkspaceContextValue>(
@@ -337,7 +428,7 @@ export default function BotsAppShell() {
       onToggleBot={toggleBot}
       onExpandBot={expandBot}
       onToggleCollapseAll={toggleCollapseAllBots}
-      onThreadCacheChange={setThreadCache}
+      onThreadCacheChange={handleThreadCacheChange}
     />
   );
 
@@ -346,86 +437,91 @@ export default function BotsAppShell() {
       <BackupOperationProvider>
         <BotsWorkspaceProvider value={contextValue}>
           <ComposerBridgeProvider>
-            <div
-              data-slot="bots-app-shell"
-              className="octop-window-shell relative flex h-full w-full flex-row overflow-hidden bg-background text-foreground"
-              style={
-                {
-                  paddingLeft: "env(safe-area-inset-left, 0px)",
-                  paddingRight: "env(safe-area-inset-right, 0px)",
-                  "--octop-shell-top-band": `${shellTopBand}px`,
-                } as CSSProperties
-              }
-            >
-              {shellTopBand > 0 && (
-                <DesktopWindowDragBand position="absolute" />
-              )}
-
-              {/* Col 1: Left Bots Sidebar (desktop inline resizable; mobile left Sheet) */}
-              {isMobile ? (
-                <Sheet
-                  open={mobileSidebarOpen}
-                  onOpenChange={setMobileSidebarOpen}
-                >
-                  <SheetContent
-                    side="left"
-                    showClose={false}
-                    className="w-[min(304px,86vw)] max-w-none p-0 sm:max-w-none"
-                  >
-                    <SheetHeader className="sr-only">
-                      <SheetTitle>Octop Bot</SheetTitle>
-                    </SheetHeader>
-                    {sidebarNode}
-                  </SheetContent>
-                </Sheet>
-              ) : (
-                !sidebarCollapsed && (
-                  <aside
-                    data-slot="bots-left-column"
-                    className="relative h-full shrink-0 border-r border-border/60 bg-background"
-                    style={{ width: sidebarWidth }}
-                  >
-                    {sidebarNode}
-                    <div
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label={t("layout.resizeNav", "调整左侧栏宽度")}
-                      onPointerDown={handleSidebarResizeStart}
-                      className="absolute inset-y-0 -right-1 z-20 w-2 cursor-col-resize bg-transparent transition-colors hover:bg-primary/25"
-                    />
-                  </aside>
-                )
-              )}
-
-              {/* Col 2: Center Conversation Stage (always mounted underneath SettingsConsoleModal) */}
-              <BotsChatStage
-                agentId={chatParams.agentId}
-                threadId={chatParams.threadId}
-              />
-
-              {/* Col 3: Right Inspector Slot (inline >=1280px, right Sheet <1280px) */}
-              <BotsInspectorSlot />
-
-              {/* Col 4: Far-Right 48px Feature Rail (hidden on <768px where header/sheet handles it) */}
-              {!isMobile && <FarRightFeatureRail />}
-
-              {/* Large Modal Settings & Console Center (z-40) */}
-              <SettingsConsoleModal />
-
-              {/* Global ⌘K Command Palette */}
-              <BotsCommandPalette threadCache={threadCache} />
-
-              {/* Bot Create / Edit Drawers */}
-              <BotCreateDrawerHost
-                createKind={createBotKind}
-                onCloseCreate={() => setCreateBotKind(null)}
-                editingAgent={editingBot}
-                onCloseEdit={() => setEditingBot(null)}
-                onOpenTemplateMarket={() =>
-                  openSettingsRoute("/experts?tab=market")
+            <TooltipProvider delay={250}>
+              <div
+                ref={shellRef}
+                data-slot="bots-app-shell"
+                className="octop-window-shell relative flex h-full w-full flex-row overflow-hidden bg-background text-foreground"
+                style={
+                  {
+                    paddingLeft: "env(safe-area-inset-left, 0px)",
+                    paddingRight: "env(safe-area-inset-right, 0px)",
+                    "--octop-shell-top-band": `${shellTopBand}px`,
+                    "--bots-sidebar-w": `${sidebarWidth}px`,
+                    "--bots-inspector-w": `${inspectorWidth}px`,
+                  } as CSSProperties
                 }
-              />
-            </div>
+              >
+                {shellTopBand > 0 && (
+                  <DesktopWindowDragBand position="absolute" />
+                )}
+
+                {/* Col 1: Left Bots Sidebar (desktop inline resizable; mobile left Sheet) */}
+                {isMobile ? (
+                  <Sheet
+                    open={mobileSidebarOpen}
+                    onOpenChange={setMobileSidebarOpen}
+                  >
+                    <SheetContent
+                      side="left"
+                      showClose={false}
+                      className="w-[min(304px,86vw)] max-w-none p-0 sm:max-w-none"
+                    >
+                      <SheetHeader className="sr-only">
+                        <SheetTitle>Octop Bot</SheetTitle>
+                      </SheetHeader>
+                      {sidebarNode}
+                    </SheetContent>
+                  </Sheet>
+                ) : (
+                  !sidebarCollapsed && (
+                    <aside
+                      data-slot="bots-left-column"
+                      className="relative h-full shrink-0 border-r border-border/60 bg-sidebar"
+                      style={{ width: "var(--bots-sidebar-w, 272px)" }}
+                    >
+                      {sidebarNode}
+                      <div
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label={t("layout.resizeNav", "调整左侧栏宽度")}
+                        onPointerDown={handleSidebarResizeStart}
+                        className="absolute inset-y-0 right-0 z-20 w-1.5 cursor-col-resize bg-transparent transition-colors hover:bg-primary/25"
+                      />
+                    </aside>
+                  )
+                )}
+
+                {/* Col 2: Center Conversation Stage (always mounted underneath SettingsConsoleModal) */}
+                <BotsChatStage
+                  agentId={chatParams.agentId}
+                  threadId={chatParams.threadId}
+                />
+
+                {/* Col 3: Right Inspector Slot (inline >=1280px, right Sheet <1280px) */}
+                <BotsInspectorSlot />
+
+                {/* Col 4: Far-Right 48px Feature Rail (hidden on <768px where header/sheet handles it) */}
+                {!isMobile && <FarRightFeatureRail />}
+
+                {/* Large Modal Settings & Console Center (z-40) */}
+                <SettingsConsoleModal />
+
+                {/* Global ⌘K Command Palette */}
+                <BotsCommandPalette threadCache={threadCacheRef.current} />
+
+                {/* Bot Create / Edit Drawers */}
+                <BotCreateDrawerHost
+                  createKind={createBotKind}
+                  onCloseCreate={() => setCreateBotKind(null)}
+                  editingAgent={editingBot}
+                  onCloseEdit={() => setEditingBot(null)}
+                  onOpenTemplateMarket={() =>
+                    openSettingsRoute("/experts?tab=market")
+                  }
+                />
+              </div>
+            </TooltipProvider>
           </ComposerBridgeProvider>
         </BotsWorkspaceProvider>
       </BackupOperationProvider>

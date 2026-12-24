@@ -130,18 +130,26 @@ export function useBotsAccordion(
   }, [persist, snapshotKey]);
 
   const toggleCollapseAll = useCallback(
-    (fallbackAgentId?: string | null) => {
+    (allOrFallback?: readonly string[] | string | null) => {
       setExpandedBotIds((prev) => {
         if (prev.size > 0) {
           writeIdSet(snapshotKey, prev);
           return persist(new Set());
         }
+        if (Array.isArray(allOrFallback)) {
+          const ids = allOrFallback.filter(
+            (id): id is string => typeof id === "string" && id.trim() !== "",
+          );
+          if (ids.length > 0) {
+            return persist(new Set(ids));
+          }
+        }
         const restored = readIdSet(snapshotKey);
         if (restored && restored.size > 0) {
           return persist(new Set(restored));
         }
-        if (fallbackAgentId) {
-          return persist(new Set([fallbackAgentId]));
+        if (typeof allOrFallback === "string" && allOrFallback.trim() !== "") {
+          return persist(new Set([allOrFallback]));
         }
         return persist(new Set());
       });

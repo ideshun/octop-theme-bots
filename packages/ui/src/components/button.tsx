@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 ease-[var(--octop-ease)] active:enabled:scale-[0.98] outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-border-focus-ring)] focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-45 data-[loading=true]:opacity-100 data-[loading=true]:cursor-default [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-150 ease-[var(--octop-ease)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-border-focus-ring)] focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-45 data-[loading=true]:opacity-100 data-[loading=true]:cursor-default [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -74,14 +74,19 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       }
     });
 
+    const mergedRef = React.useCallback(
+      (node: HTMLElement | null) => {
+        innerRef.current = node;
+        const buttonNode = node as HTMLButtonElement | null;
+        if (typeof ref === "function") ref(buttonNode);
+        else if (ref) ref.current = buttonNode;
+      },
+      [ref],
+    );
+
     return (
       <ButtonPrimitive
-        ref={(node) => {
-          innerRef.current = node;
-          const buttonNode = node as HTMLButtonElement | null;
-          if (typeof ref === "function") ref(buttonNode);
-          else if (ref) ref.current = buttonNode;
-        }}
+        ref={mergedRef}
         data-slot="button"
         data-loading={loading ? "true" : undefined}
         aria-busy={loading || undefined}

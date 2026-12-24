@@ -1,7 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Tooltip } from "@/ui";
-import { cn } from "@octop/ui";
+import { Tooltip, TooltipContent, TooltipTrigger, cn } from "@octop/ui";
 import {
   Users as UsersIcon,
   Activity,
@@ -139,46 +138,51 @@ function RailIconButton({
   onClick: () => void;
 }) {
   return (
-    <Tooltip title={label} placement="left" mouseEnterDelay={0.25}>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onClick}
-        aria-label={label}
-        aria-pressed={active}
-        className={cn(
-          "group relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent text-muted-foreground transition-colors duration-150",
-          "hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-          active &&
-            "bg-accent text-foreground font-medium shadow-[inset_0_0_0_1px_var(--border)]",
-          disabled &&
-            "cursor-not-allowed opacity-35 hover:bg-transparent hover:text-muted-foreground",
-        )}
-      >
-        {active && (
-          <span
-            aria-hidden
-            className="absolute top-2 bottom-2 -left-[7px] w-[2px] rounded-r-full bg-primary"
-          />
-        )}
-        {icon}
-        {badge != null && badge !== "" && badge !== 0 ? (
-          <span className="pointer-events-none absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-background">
-            {badge}
-          </span>
-        ) : null}
-        {dot ? (
-          <span
-            aria-hidden
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onClick}
+            aria-label={label}
+            aria-pressed={active}
             className={cn(
-              "pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full ring-2 ring-background",
-              dot === "green" && "bg-emerald-500",
-              dot === "amber" && "animate-pulse bg-amber-500",
-              dot === "pulse" && "animate-pulse bg-primary",
+              "group relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent text-muted-foreground transition-colors duration-150",
+              "hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+              active &&
+                "bg-accent text-foreground font-medium shadow-[inset_0_0_0_1px_var(--border)]",
+              disabled &&
+                "cursor-not-allowed opacity-35 hover:bg-transparent hover:text-muted-foreground",
             )}
-          />
-        ) : null}
-      </button>
+          >
+            {active && (
+              <span
+                aria-hidden
+                className="absolute top-2 bottom-2 -left-[7px] w-[2px] rounded-r-full bg-primary"
+              />
+            )}
+            {icon}
+            {badge != null && badge !== "" && badge !== 0 ? (
+              <span className="pointer-events-none absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-background">
+                {badge}
+              </span>
+            ) : null}
+            {dot ? (
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full ring-2 ring-background",
+                  dot === "green" && "bg-emerald-500",
+                  dot === "amber" && "animate-pulse bg-amber-500",
+                  dot === "pulse" && "animate-pulse bg-primary",
+                )}
+              />
+            ) : null}
+          </button>
+        }
+      />
+      <TooltipContent side="left">{label}</TooltipContent>
     </Tooltip>
   );
 }
@@ -314,7 +318,7 @@ export default function FarRightFeatureRail() {
     <aside
       data-slot="bots-feature-rail"
       aria-label={t("botsTheme.rail.ariaLabel", "快捷功能栏")}
-      className="flex h-full w-10 shrink-0 flex-col items-center gap-0.5 border-l border-border/60 bg-background py-2 select-none"
+      className="flex h-full w-10 shrink-0 flex-col items-center gap-0.5 border-l border-border/60 py-2 select-none"
     >
       <div className="flex flex-col items-center gap-0.5">
         {contextGroup.map((item) => (

@@ -149,16 +149,45 @@ export default function SettingsConsoleModal() {
     };
   }, []);
 
-  // Safe Escape handler: never closes when a nested Base UI / @octop/ui modal, sheet, popover, or menu is open
+  // Safe Escape handler + Focus Trap: never closes when a nested overlay is open
+  const modalRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!settingsModalOpen) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    requestAnimationFrame(() => {
+      const root = modalRef.current;
+      if (root && !root.contains(document.activeElement)) {
+        root.focus({ preventScroll: true });
+      }
+    });
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && modalRef.current && !hasNestedOverlayOpen()) {
+        const focusables = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
       if (!shouldCloseSettingsModalOnEscape(event)) return;
       event.preventDefault();
       closeSettingsModal();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      prevFocused?.focus?.({ preventScroll: true });
+    };
   }, [closeSettingsModal, settingsModalOpen]);
 
   const navSections = useMemo(() => {
@@ -375,12 +404,14 @@ export default function SettingsConsoleModal() {
 
       {/* Centered large shadcn console modal */}
       <div
+        ref={modalRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={activeTitle}
         data-bots-settings-modal="true"
         className={cn(
-          "relative z-10 flex overflow-hidden border border-border bg-background text-foreground shadow-2xl transition-[width,height,border-radius] duration-150",
+          "relative z-10 flex overflow-hidden border border-border bg-background text-foreground shadow-2xl outline-none transition-[width,height,border-radius] duration-150",
           maximized || isMobile
             ? "h-[calc(100vh-16px)] w-[calc(100vw-16px)] rounded-xl max-md:h-full max-md:w-full max-md:rounded-none max-md:border-0"
             : "h-[min(88vh,900px)] w-[min(94vw,1320px)] rounded-xl",
@@ -388,7 +419,7 @@ export default function SettingsConsoleModal() {
       >
         {/* Left grouped collapsible navigation (220px) */}
         {!isMobile && !navCollapsed && (
-          <aside className="flex h-full w-[220px] shrink-0 flex-col border-r border-border bg-background">
+          <aside className="flex h-full w-[220px] shrink-0 flex-col border-r border-border bg-sidebar">
             <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-3">
               <span className="truncate text-xs font-semibold tracking-tight text-foreground">
                 {t("botsTheme.settingsModal.title", "设置与控制台")}
@@ -412,7 +443,7 @@ export default function SettingsConsoleModal() {
         {/* Mobile drawer nav inside modal */}
         {isMobile && mobileNavOpen && (
           <div className="absolute inset-0 z-20 flex">
-            <div className="flex h-full w-[240px] max-w-[80%] flex-col border-r border-border bg-background shadow-xl">
+            <div className="flex h-full w-[240px] max-w-[80%] flex-col border-r border-border bg-sidebar shadow-xl">
               <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-3">
                 <span className="text-xs font-semibold">
                   {t("botsTheme.settingsModal.title", "设置与控制台")}

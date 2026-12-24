@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Popover } from "@/ui";
-import { cn } from "@octop/ui";
+import { Popover, PopoverContent, PopoverTrigger, cn } from "@octop/ui";
 import { Coins, ListTodo } from "lucide-react";
 import type { TokenUsage } from "../../api/types";
 import type { TodoListItem } from "../../utils/parseWriteTodos";
@@ -139,16 +138,45 @@ export default function BotsComposerStatusStrip({
       data-slot="bots-composer-status-strip"
       className="box-border w-full shrink-0 bg-background px-[var(--chat-composer-pad-x,32px)] pt-1 pb-0 max-md:px-3"
     >
-      <div className="mx-auto flex w-full max-w-[var(--chat-composer-max,960px)] items-center justify-between gap-2 text-[11.5px] text-muted-foreground">
+      <div className="mx-auto flex w-full max-w-[var(--chat-composer-max,960px)] items-center justify-between gap-2 text-[11px] text-muted-foreground">
         {/* Left: Total Session Tokens + Cache Hit Rate */}
         <div className="flex min-w-0 items-center gap-2">
           {totalTokens != null && (
-            <Popover
-              trigger="click"
-              placement="topLeft"
-              overlayPadding="none"
-              overlayClassName="w-[17rem] max-w-[calc(100vw-2rem)]"
-              content={
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <button
+                    type="button"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md border border-transparent bg-transparent px-1.5 text-[11px] text-muted-foreground tabular-nums transition-colors hover:border-border/80 hover:bg-muted/60 hover:text-foreground"
+                  >
+                    <Coins size={12} className="shrink-0 opacity-75" />
+                    <span>
+                      {t("botsTheme.composer.sessionTotal", {
+                        tokens: formatCompactTokenCount(totalTokens),
+                        defaultValue: "总计 {{tokens}} tok",
+                      })}
+                    </span>
+                    {cacheHitPct != null && (
+                      <>
+                        <span className="opacity-40" aria-hidden>
+                          ·
+                        </span>
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          {t("botsTheme.composer.cacheHitRate", {
+                            percent: cacheHitPct,
+                            defaultValue: "缓存命中 {{percent}}%",
+                          })}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                }
+              />
+              <PopoverContent
+                side="top"
+                align="start"
+                className="w-[17rem] max-w-[calc(100vw-2rem)] p-0"
+              >
                 <div className="px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs font-medium text-popover-foreground">
                     <span className="inline-flex items-center gap-1.5">
@@ -172,33 +200,7 @@ export default function BotsComposerStatusStrip({
                     </dl>
                   )}
                 </div>
-              }
-            >
-              <button
-                type="button"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-[11.5px] text-muted-foreground tabular-nums transition-colors hover:border-border/80 hover:bg-muted/60 hover:text-foreground"
-              >
-                <Coins size={12} className="shrink-0 opacity-75" />
-                <span>
-                  {t("botsTheme.composer.sessionTotal", {
-                    tokens: formatCompactTokenCount(totalTokens),
-                    defaultValue: "总计 {{tokens}} tok",
-                  })}
-                </span>
-                {cacheHitPct != null && (
-                  <>
-                    <span className="opacity-40" aria-hidden>
-                      ·
-                    </span>
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      {t("botsTheme.composer.cacheHitRate", {
-                        percent: cacheHitPct,
-                        defaultValue: "缓存命中 {{percent}}%",
-                      })}
-                    </span>
-                  </>
-                )}
-              </button>
+              </PopoverContent>
             </Popover>
           )}
         </div>

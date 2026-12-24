@@ -8,9 +8,11 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   cn,
 } from "@octop/ui";
-import { Tooltip } from "@/ui";
 import {
   Activity,
   ChartNetwork,
@@ -301,7 +303,7 @@ export default function BotsSidebarFooter() {
     if (entries.length === 0) return null;
     return (
       <div>
-        <div className="px-2.5 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+        <div className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
           {title}
         </div>
         <div className="flex flex-col gap-0.5">
@@ -325,75 +327,95 @@ export default function BotsSidebarFooter() {
   return (
     <div
       data-slot="bots-sidebar-footer"
-      className="shrink-0 border-t border-border/60 bg-background px-2.5 pt-2 pb-2.5"
+      className="shrink-0 border-t border-border/60 bg-sidebar px-2.5 pt-2 pb-2.5"
     >
-      {/* Frequently used quick action strip */}
-      <div className="mb-2 flex items-center justify-between gap-1 rounded-lg border border-border/70 bg-background/60 p-1">
-        <Tooltip
-          title={t("botsTheme.quickBar.commandPalette", "快速跳转 (⌘K)")}
-          placement="top"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              if (isMobile) setMobileSidebarOpen(false);
-              setCommandPaletteOpen(true);
-            }}
-            className="flex h-7 flex-1 cursor-pointer items-center justify-center gap-1 rounded-md border-0 bg-transparent px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            aria-label={t("botsTheme.quickBar.commandPalette", "快速跳转")}
-          >
-            <Command size={13} strokeWidth={1.8} />
-          </button>
+      {/* Frequently used quick action strip (borderless for lighter visual weight) */}
+      <div className="mb-1.5 flex items-center justify-between gap-1 px-0.5">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                onClick={() => {
+                  if (isMobile) setMobileSidebarOpen(false);
+                  setCommandPaletteOpen(true);
+                }}
+                className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                aria-label={t("botsTheme.quickBar.commandPalette", "快速跳转")}
+              >
+                <Command size={15} strokeWidth={1.8} />
+              </button>
+            }
+          />
+          <TooltipContent side="top">
+            {t("botsTheme.quickBar.commandPalette", "快速跳转 (⌘K)")}
+          </TooltipContent>
         </Tooltip>
 
         {canTasks && (
-          <Tooltip title={t("nav.tasks", "定时任务")} placement="top">
-            <button
-              type="button"
-              onClick={() => closeAfter(() => openSettingsRoute("/tasks"))}
-              className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              aria-label={t("nav.tasks", "定时任务")}
-            >
-              <Timer size={14} strokeWidth={1.8} />
-            </button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={() => closeAfter(() => openSettingsRoute("/tasks"))}
+                  className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                  aria-label={t("nav.tasks", "定时任务")}
+                >
+                  <Timer size={15} strokeWidth={1.8} />
+                </button>
+              }
+            />
+            <TooltipContent side="top">
+              {t("nav.tasks", "定时任务")}
+            </TooltipContent>
           </Tooltip>
         )}
 
         {canUsage && (
-          <Tooltip title={t("nav.tokenUsage", "Token 用量")} placement="top">
-            <button
-              type="button"
-              onClick={() =>
-                closeAfter(() => openSettingsRoute("/token-usage"))
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={() =>
+                    closeAfter(() => openSettingsRoute("/token-usage"))
+                  }
+                  className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                  aria-label={t("nav.tokenUsage", "Token 用量")}
+                >
+                  <Activity size={15} strokeWidth={1.8} />
+                </button>
               }
-              className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              aria-label={t("nav.tokenUsage", "Token 用量")}
-            >
-              <Activity size={14} strokeWidth={1.8} />
-            </button>
+            />
+            <TooltipContent side="top">
+              {t("nav.tokenUsage", "Token 用量")}
+            </TooltipContent>
           </Tooltip>
         )}
 
-        <Tooltip
-          title={
-            isDark
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                aria-label={t("account.appearance", "外观")}
+              >
+                {isDark ? (
+                  <Sun size={15} strokeWidth={1.8} />
+                ) : (
+                  <Moon size={15} strokeWidth={1.8} />
+                )}
+              </button>
+            }
+          />
+          <TooltipContent side="top">
+            {isDark
               ? t("botsTheme.quickBar.lightMode", "切换到浅色模式")
-              : t("botsTheme.quickBar.darkMode", "切换到暗色模式")
-          }
-          placement="top"
-        >
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            aria-label={t("account.appearance", "外观")}
-          >
-            {isDark ? (
-              <Sun size={14} strokeWidth={1.8} />
-            ) : (
-              <Moon size={14} strokeWidth={1.8} />
-            )}
-          </button>
+              : t("botsTheme.quickBar.darkMode", "切换到暗色模式")}
+          </TooltipContent>
         </Tooltip>
       </div>
 
@@ -479,22 +501,26 @@ export default function BotsSidebarFooter() {
           </MenuContent>
         </Menu>
 
-        <Tooltip
-          title={t("botsTheme.menu.openSettings", "设置中心")}
-          placement="top"
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-            onClick={() =>
-              closeAfter(() => openLocalSettings("account:profile"))
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                onClick={() =>
+                  closeAfter(() => openLocalSettings("account:profile"))
+                }
+                aria-label={t("botsTheme.menu.openSettings", "设置中心")}
+              >
+                <Settings size={16} strokeWidth={1.8} />
+              </Button>
             }
-            aria-label={t("botsTheme.menu.openSettings", "设置中心")}
-          >
-            <Settings size={16} strokeWidth={1.8} />
-          </Button>
+          />
+          <TooltipContent side="top">
+            {t("botsTheme.menu.openSettings", "设置中心")}
+          </TooltipContent>
         </Tooltip>
       </div>
     </div>

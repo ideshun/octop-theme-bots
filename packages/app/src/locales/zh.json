@@ -9377,7 +9377,7 @@
     "sidebar": {
       "searchPlaceholder": "搜索专家或会话…",
       "collapseAll": "一键折叠全部会话",
-      "expandAll": "展开会话",
+      "expandAll": "一键展开全部会话",
       "newBot": "新建专家",
       "newChat": "新建会话",
       "botSettings": "专家设置",

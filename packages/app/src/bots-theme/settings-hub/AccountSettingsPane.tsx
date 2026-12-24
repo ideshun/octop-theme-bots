@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Divider, Form, Input, Segmented, Tag } from "@/ui";
+import { Badge, Button, Input, Separator, cn } from "@octop/ui";
 import { message } from "@/utils/message";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import { authApi } from "../../api/modules/auth";
 import { preferencesApi } from "../../api/modules/preferences";
 import { apiErrorMessage } from "../../utils/apiError";
@@ -47,15 +47,19 @@ export default function AccountSettingsPane({
   const setUser = useSetCurrentUser();
   const role = useUserRole();
   const [saving, setSaving] = useState(false);
+  const [displayNameDraft, setDisplayNameDraft] = useState(
+    () => user?.display_name || "",
+  );
+  const [displayNameError, setDisplayNameError] = useState<string | null>(null);
   const [ssoProviders, setSsoProviders] = useState<
     { kind: string; display_name: string; enabled: boolean }[]
   >([]);
   const [ssoBindingKind, setSsoBindingKind] = useState<string | null>(null);
-  const [profileForm] = Form.useForm<{ display_name: string }>();
 
   useEffect(() => {
-    profileForm.setFieldsValue({ display_name: user?.display_name || "" });
-  }, [profileForm, user?.display_name]);
+    setDisplayNameDraft(user?.display_name || "");
+    setDisplayNameError(null);
+  }, [user?.display_name]);
 
   useEffect(() => {
     if (tab !== "account:profile") return;
@@ -168,15 +172,35 @@ export default function AccountSettingsPane({
               {t("account.languageHint")}
             </p>
           </div>
-          <Segmented
-            block
-            value={currentLang}
-            options={[
+          <div
+            role="radiogroup"
+            aria-label={t("account.language", "界面语言")}
+            className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/60 p-1"
+          >
+            {[
               { label: t("account.langZh"), value: "zh" },
               { label: t("account.langEn"), value: "en" },
-            ]}
-            onChange={(val) => handleLocaleChange(val as string)}
-          />
+            ].map((opt) => {
+              const active = currentLang === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => handleLocaleChange(opt.value)}
+                  className={cn(
+                    "h-8 cursor-pointer rounded-md border-0 text-xs font-medium transition-colors",
+                    active
+                      ? "bg-background text-foreground shadow-xs"
+                      : "bg-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </section>
       </div>
     );
@@ -210,16 +234,21 @@ export default function AccountSettingsPane({
     ssoRows.push({ kind, display_name: "" });
   }
 
-  const handleSaveProfile = async (values: { display_name: string }) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = displayNameDraft.trim();
+    if (trimmed.length > 64) {
+      setDisplayNameError(t("account.displayNameTooLong"));
+      return;
+    }
+    setDisplayNameError(null);
     setSaving(true);
     try {
-      const updated = await authApi.updateProfile(
-        values.display_name?.trim() || null,
-      );
+      const updated = await authApi.updateProfile(trimmed || null);
       setUser(updated);
       message.success(t("account.savedSuccess"));
-    } catch (e) {
-      message.error(e instanceof Error ? e.message : String(e));
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : String(err));
     } finally {
       setSaving(false);
     }
@@ -265,24 +294,26 @@ export default function AccountSettingsPane({
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-5 py-4">
-        <span className="text-base font-semibold text-foreground">
-          {displayName}
-        </span>
-        {user?.username && (
-          <span className="text-xs text-muted-foreground">
-            @{user.username}
-          </span>
-        )}
-        <Tag
-          color={role === "admin" ? "blue" : "default"}
-          className="m-0 rounded-md text-xs"
-        >
-          {roleLabel}
-        </Tag>
-      </div>
-
       <section className="rounded-xl border border-border bg-card p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-semibold text-foreground">
+              {displayName}
+            </span>
+            {user?.username && (
+              <span className="text-xs text-muted-foreground">
+                @{user.username}
+              </span>
+            )}
+          </div>
+          <Badge
+            variant="secondary"
+            className="rounded-md text-xs font-medium text-muted-foreground"
+          >
+            {roleLabel}
+          </Badge>
+        </div>
+
         <div className="mb-3">
           <h3 className="m-0 text-sm font-semibold text-foreground">
             {t("account.avatar")}
@@ -342,33 +373,35 @@ export default function AccountSettingsPane({
             {t("account.displayNameHint")}
           </p>
         </div>
-        <Form
-          form={profileForm}
-          onFinish={handleSaveProfile}
-          layout="vertical"
-          requiredMark={false}
-          initialValues={{ display_name: user?.display_name || "" }}
-        >
-          <Form.Item
-            name="display_name"
-            rules={[{ max: 64, message: t("account.displayNameTooLong") }]}
-          >
+        <form onSubmit={(e) => void handleSaveProfile(e)} className="space-y-3">
+          <div>
             <Input
+              value={displayNameDraft}
+              onChange={(e) => {
+                setDisplayNameDraft(e.target.value);
+                if (displayNameError) setDisplayNameError(null);
+              }}
               placeholder={t("account.displayNamePlaceholder")}
               maxLength={64}
             />
-          </Form.Item>
+            {displayNameError && (
+              <p className="mt-1 mb-0 text-xs text-destructive">
+                {displayNameError}
+              </p>
+            )}
+          </div>
           <div className="flex justify-end">
-            <Button type="primary" htmlType="submit" loading={saving}>
+            <Button type="submit" size="sm" disabled={saving}>
+              {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
               {t("common.save", "保存")}
             </Button>
           </div>
-        </Form>
+        </form>
       </section>
 
       {ssoRows.length > 0 && (
         <>
-          <Divider className="!my-0" />
+          <Separator className="my-0" />
           <section className="rounded-xl border border-border bg-card p-5">
             <div className="mb-3">
               <h3 className="m-0 text-sm font-semibold text-foreground">
@@ -408,23 +441,26 @@ export default function AccountSettingsPane({
                     {linked ? (
                       canUnbindKind(provider.kind) ? (
                         <Button
-                          size="small"
-                          danger
-                          loading={busy}
-                          disabled={ssoBindingKind !== null && !busy}
+                          size="sm"
+                          variant="destructive"
+                          disabled={ssoBindingKind !== null}
                           onClick={() => void handleUnbindOauth(provider.kind)}
                         >
+                          {busy && (
+                            <Loader2 className="mr-1 size-3 animate-spin" />
+                          )}
                           {t("account.ssoDisconnect")}
                         </Button>
                       ) : null
                     ) : (
                       <Button
-                        size="small"
-                        type="primary"
-                        loading={busy}
-                        disabled={ssoBindingKind !== null && !busy}
+                        size="sm"
+                        disabled={ssoBindingKind !== null}
                         onClick={() => void handleBindOauth(provider.kind)}
                       >
+                        {busy && (
+                          <Loader2 className="mr-1 size-3 animate-spin" />
+                        )}
                         {t("account.ssoConnect")}
                       </Button>
                     )}

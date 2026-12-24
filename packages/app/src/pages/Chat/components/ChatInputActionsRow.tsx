@@ -23,6 +23,7 @@ import {
   Bot,
   Plus,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Route,
@@ -90,15 +91,15 @@ import {
 import { useBotsWorkspaceOptional } from "../../../bots-theme/shell/BotsWorkspaceContext";
 
 const SECONDARY_BTN_CLASS =
-  "chat-secondary-btn relative inline-flex size-7 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-150 ease-[var(--octop-ease)] outline-none hover:bg-[var(--chip)] hover:text-foreground active:enabled:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2";
+  "chat-secondary-btn relative inline-flex size-7 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-[var(--octop-ease)] outline-none hover:bg-[var(--chip)] hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2";
 const SECONDARY_BTN_ACTIVE_CLASS =
   "!text-info-foreground !bg-[var(--info-surface)] ring-1 ring-inset ring-info/35 hover:!bg-info/20";
 const SECONDARY_BTN_RECORDING_CLASS =
   "octop-listen-pulse !text-destructive-foreground !bg-[var(--destructive-surface)] ring-1 ring-inset ring-destructive/35 hover:!bg-destructive/20";
 const NEW_CHAT_BTN_CLASS =
-  "chat-new-chat-btn inline-flex size-7 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-150 ease-[var(--octop-ease)] outline-none hover:bg-[var(--chip)] hover:text-foreground active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2";
+  "chat-new-chat-btn inline-flex size-7 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-[var(--octop-ease)] outline-none hover:bg-[var(--chip)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2";
 const SEND_BTN_CLASS =
-  "chat-send-btn octop-btn-primary inline-flex size-8 cursor-pointer items-center justify-center rounded-[10px] border-0 shadow-none transition-[opacity,background-color,box-shadow,transform,filter] duration-150 ease-[var(--octop-ease)] outline-none active:enabled:scale-[0.95] disabled:cursor-not-allowed disabled:!bg-[var(--chip)] disabled:!text-muted-foreground disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2";
+  "chat-send-btn octop-btn-primary inline-flex size-8 cursor-pointer items-center justify-center rounded-[10px] border-0 shadow-none transition-[opacity,background-color,box-shadow,filter] duration-150 ease-[var(--octop-ease)] outline-none disabled:cursor-not-allowed disabled:!bg-[var(--chip)] disabled:!text-muted-foreground disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2";
 const MOBILE_OVERFLOW_ITEM_CLASS =
   "relative flex min-h-9 w-full cursor-pointer select-none items-center justify-between gap-2 rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[13px] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-accent active:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-45";
 const MOBILE_OVERFLOW_ITEM_ACTIVE_CLASS =
@@ -1596,47 +1597,69 @@ export default function ChatInputActionsRow({
         )}
         {/* 窄工具栏（compact）也保留模型选择，不藏进加号菜单；移动端仍走底部菜单 */}
         {showModelPicker && !isMobile && (
-          <Popover
-            trigger="click"
-            placement="topLeft"
-            open={modelPickerOpen}
-            onOpenChange={setModelPickerOpen}
-            overlayPadding="none"
-            content={
-              <div className="flex max-h-[min(400px,calc(100vh-16px))] w-max min-w-0 max-w-[calc(100vw-48px)] flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1">
-                {renderPickerBody("model")}
-              </div>
-            }
-          >
-            <Tooltip title={selectedModelTriggerLabel} mouseEnterDelay={0.4}>
-              {useCompactControls ? (
-                // 窄屏只显示图标，完整模型名走悬浮 Tooltip
-                <button
-                  className={SECONDARY_BTN_CLASS}
-                  type="button"
-                  disabled={lockThreadSettings}
-                  title={lockThreadSettings ? settingsLockedHint : undefined}
-                  aria-label={t("chat.selectModel", "Model")}
-                  aria-haspopup="menu"
-                  data-testid="composer-model-picker"
-                >
-                  <Cpu size={16} strokeWidth={1.7} />
-                </button>
-              ) : (
-                <button
-                  className="chat-secondary-btn inline-flex h-7 max-w-[180px] cursor-pointer items-center gap-1 rounded-[8px] border border-transparent bg-transparent px-2 text-xs text-muted-foreground transition-[color,background-color,box-shadow,transform] duration-150 ease-[var(--octop-ease)] outline-none hover:bg-[var(--chip)] hover:text-foreground active:enabled:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2"
-                  type="button"
-                  disabled={lockThreadSettings}
-                  title={lockThreadSettings ? settingsLockedHint : undefined}
-                  aria-label={t("chat.selectModel", "Model")}
-                  aria-haspopup="menu"
-                  data-testid="composer-model-picker"
-                >
-                  <span className="truncate">{selectedModelTriggerLabel}</span>
-                </button>
-              )}
-            </Tooltip>
-          </Popover>
+          <>
+            {!useCompactControls && (
+              <span
+                aria-hidden
+                className="mx-1 h-3.5 w-px shrink-0 bg-border/70"
+              />
+            )}
+            <Popover
+              trigger="click"
+              placement="topLeft"
+              open={modelPickerOpen}
+              onOpenChange={setModelPickerOpen}
+              overlayPadding="none"
+              content={
+                <div className="flex max-h-[min(400px,calc(100vh-16px))] w-max min-w-0 max-w-[calc(100vw-48px)] flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1">
+                  {renderPickerBody("model")}
+                </div>
+              }
+            >
+              <Tooltip title={selectedModelTriggerLabel} mouseEnterDelay={0.4}>
+                {useCompactControls ? (
+                  // 窄屏只显示图标，完整模型名走悬浮 Tooltip
+                  <button
+                    className={SECONDARY_BTN_CLASS}
+                    type="button"
+                    disabled={lockThreadSettings}
+                    title={lockThreadSettings ? settingsLockedHint : undefined}
+                    aria-label={t("chat.selectModel", "Model")}
+                    aria-haspopup="menu"
+                    data-testid="composer-model-picker"
+                  >
+                    <Cpu size={16} strokeWidth={1.7} />
+                  </button>
+                ) : (
+                  <button
+                    className="chat-secondary-btn inline-flex h-7 max-w-[220px] cursor-pointer items-center gap-1.5 rounded-md border border-border/60 bg-muted/45 px-2 text-xs font-medium text-foreground/85 transition-[color,background-color,border-color,box-shadow] duration-150 ease-[var(--octop-ease)] outline-none hover:border-border hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-[var(--focus-accent)] focus-visible:outline-offset-2"
+                    type="button"
+                    disabled={lockThreadSettings}
+                    title={lockThreadSettings ? settingsLockedHint : undefined}
+                    aria-label={t("chat.selectModel", "Model")}
+                    aria-haspopup="menu"
+                    data-testid="composer-model-picker"
+                  >
+                    <Cpu
+                      size={13}
+                      strokeWidth={1.8}
+                      className="shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <span className="truncate leading-none">
+                      {selectedModelTriggerLabel}
+                    </span>
+                    <ChevronDown
+                      size={12}
+                      strokeWidth={1.8}
+                      className="shrink-0 text-muted-foreground/75"
+                      aria-hidden
+                    />
+                  </button>
+                )}
+              </Tooltip>
+            </Popover>
+          </>
         )}
       </>
     );
@@ -1651,7 +1674,7 @@ export default function ChatInputActionsRow({
         useCompactControls && "flex-wrap gap-1",
       )}
     >
-      <PromptInputTools className="chat-secondary-actions order-1 flex-none items-center gap-2 pr-0.5 max-md:flex-auto max-md:gap-1 max-md:overflow-x-auto max-md:overflow-y-visible max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
+      <PromptInputTools className="chat-secondary-actions order-1 flex-none items-center gap-1 pr-0.5 max-md:flex-auto max-md:gap-1 max-md:overflow-x-auto max-md:overflow-y-visible max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
         {renderSecondaryActions()}
       </PromptInputTools>
       {conversationMode !== "craft" && !isCompact ? (
@@ -1663,7 +1686,7 @@ export default function ChatInputActionsRow({
           <span>{t(`chat.conversationMode.${conversationMode}Reminder`)}</span>
         </p>
       ) : null}
-      <div className="chat-input-actions order-3 ml-auto flex shrink-0 items-center gap-1.5 max-md:gap-1">
+      <div className="chat-input-actions order-3 ml-auto flex shrink-0 items-center gap-1 max-md:gap-1">
         {!managed && !inBotsShell && (
           <ContextWindowRing
             usedTokens={contextUsedTokens}

@@ -1,8 +1,17 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Dropdown, Tooltip } from "@/ui";
-import type { MenuProps } from "@/ui";
-import { Badge, cn } from "@octop/ui";
+import {
+  Badge,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  cn,
+} from "@octop/ui";
 import {
   ChevronRight,
   Crown,
@@ -97,108 +106,23 @@ const BotThreadRow = memo(function BotThreadRow({
   const owned = session.owned !== false;
   const itemForkDisabled = Boolean(forkDisabled) || !session.hasActivity;
 
-  const menuItems: MenuProps["items"] = owned
-    ? [
-        ...(onShare
-          ? [
-              {
-                key: "share",
-                label: t("chat.publicShare.action", "公开分享"),
-                icon: <Link2 size={13} />,
-                onClick: ({
-                  domEvent,
-                }: {
-                  domEvent: { stopPropagation(): void };
-                }) => {
-                  domEvent.stopPropagation();
-                  onShare(session.id);
-                },
-              },
-            ]
-          : []),
-        {
-          key: "pin",
-          label: session.pinned
-            ? t("chat.unpin", "取消置顶")
-            : t("chat.pin", "置顶"),
-          icon: session.pinned ? <PinOff size={13} /> : <Pin size={13} />,
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            onPin(session.id, !session.pinned);
-          },
-        },
-        {
-          key: "fork",
-          label: t("chat.fork", "分叉"),
-          icon: <GitFork size={13} />,
-          disabled: itemForkDisabled,
-          title: itemForkDisabled ? forkDisabledHint : undefined,
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            onFork(session.id);
-          },
-        },
-        {
-          key: "rename",
-          label: t("common.rename", "重命名"),
-          icon: <Pencil size={13} />,
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            setEditing(true);
-          },
-        },
-        {
-          key: "delete",
-          label: t("common.delete", "删除"),
-          icon: <Trash2 size={13} />,
-          danger: true,
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            confirmDeleteConversation(t, (compact) =>
-              onDelete(session.id, compact),
-            );
-          },
-        },
-      ]
-    : [
-        {
-          key: "fork",
-          label: t("chat.fork", "分叉"),
-          icon: <GitFork size={13} />,
-          disabled: itemForkDisabled,
-          title: itemForkDisabled ? forkDisabledHint : undefined,
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            onFork(session.id);
-          },
-        },
-      ];
-
   return (
     <div
       onClick={() => {
         if (!editing) onSelect();
       }}
       className={cn(
-        "group/thread relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md pr-1 pl-2 text-sm transition-colors",
+        "group/thread relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md pr-1 pl-2 text-[13px] transition-colors",
         isActive
           ? "bg-sidebar-accent font-medium text-foreground"
           : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
       )}
     >
-      {workStatus !== "idle" || session.pinned ? (
-        <span className="absolute -left-2 top-0 inline-flex size-3 items-center justify-center">
-          {workStatus !== "idle" ? (
-            <SessionWorkStatusIcon status={workStatus} />
-          ) : (
-            <Pin
-              size={11}
-              className="shrink-0 rotate-[-60deg] text-primary/75"
-              aria-hidden
-            />
-          )}
+      {workStatus !== "idle" && (
+        <span className="inline-flex size-3.5 shrink-0 items-center justify-center">
+          <SessionWorkStatusIcon status={workStatus} />
         </span>
-      ) : null}
+      )}
 
       {editing ? (
         <input
@@ -215,7 +139,7 @@ const BotThreadRow = memo(function BotThreadRow({
               setEditing(false);
             }
           }}
-          className="h-6 min-w-0 flex-1 rounded border border-input bg-background px-1.5 text-sm text-foreground outline-none focus:border-ring"
+          className="h-6 min-w-0 flex-1 rounded border border-input bg-background px-1.5 text-[13px] text-foreground outline-none focus:border-ring"
         />
       ) : (
         <span className="min-w-0 flex-1 truncate" title={displayTitle}>
@@ -224,20 +148,110 @@ const BotThreadRow = memo(function BotThreadRow({
       )}
 
       {!editing && (
-        <Dropdown
-          menu={{ items: menuItems }}
-          trigger={["click"]}
-          placement="bottomRight"
-        >
-          <button
-            type="button"
-            onClick={(e) => e.stopPropagation()}
-            aria-label={t("common.more", "更多")}
-            className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/thread:opacity-100 focus-visible:opacity-100"
-          >
-            <MoreHorizontal size={13} />
-          </button>
-        </Dropdown>
+        <div className="relative flex size-5 shrink-0 items-center justify-center">
+          {session.pinned && (
+            <Pin
+              size={11}
+              strokeWidth={1.8}
+              className="pointer-events-none text-muted-foreground/70 transition-opacity group-hover/thread:opacity-0 group-focus-within/thread:opacity-0"
+              aria-hidden
+            />
+          )}
+          <Menu>
+            <MenuTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={t("common.more", "更多")}
+                  className="absolute inset-0 inline-flex size-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/thread:opacity-100 group-focus-within/thread:opacity-100 focus-visible:opacity-100"
+                >
+                  <MoreHorizontal size={13} />
+                </button>
+              }
+            />
+            <MenuContent side="bottom" align="end" className="min-w-36">
+              {owned ? (
+                <>
+                  {onShare && (
+                    <MenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onShare(session.id);
+                      }}
+                      className="gap-2 text-[13px]"
+                    >
+                      <Link2 size={13} />
+                      <span>{t("chat.publicShare.action", "公开分享")}</span>
+                    </MenuItem>
+                  )}
+                  <MenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPin(session.id, !session.pinned);
+                    }}
+                    className="gap-2 text-[13px]"
+                  >
+                    {session.pinned ? <PinOff size={13} /> : <Pin size={13} />}
+                    <span>
+                      {session.pinned
+                        ? t("chat.unpin", "取消置顶")
+                        : t("chat.pin", "置顶")}
+                    </span>
+                  </MenuItem>
+                  <MenuItem
+                    disabled={itemForkDisabled}
+                    title={itemForkDisabled ? forkDisabledHint : undefined}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFork(session.id);
+                    }}
+                    className="gap-2 text-[13px]"
+                  >
+                    <GitFork size={13} />
+                    <span>{t("chat.fork", "分叉")}</span>
+                  </MenuItem>
+                  <MenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditing(true);
+                    }}
+                    className="gap-2 text-[13px]"
+                  >
+                    <Pencil size={13} />
+                    <span>{t("common.rename", "重命名")}</span>
+                  </MenuItem>
+                  <MenuSeparator />
+                  <MenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      confirmDeleteConversation(t, (compact) =>
+                        onDelete(session.id, compact),
+                      );
+                    }}
+                    className="gap-2 text-[13px] text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
+                  >
+                    <Trash2 size={13} />
+                    <span>{t("common.delete", "删除")}</span>
+                  </MenuItem>
+                </>
+              ) : (
+                <MenuItem
+                  disabled={itemForkDisabled}
+                  title={itemForkDisabled ? forkDisabledHint : undefined}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onFork(session.id);
+                  }}
+                  className="gap-2 text-[13px]"
+                >
+                  <GitFork size={13} />
+                  <span>{t("chat.fork", "分叉")}</span>
+                </MenuItem>
+              )}
+            </MenuContent>
+          </Menu>
+        </div>
       )}
     </div>
   );
@@ -369,46 +383,6 @@ const BotRowItem = memo(function BotRowItem({
 
   const descriptionText = agent.description?.trim() || fallbackSummary;
 
-  const botMenuItems: MenuProps["items"] = [
-    {
-      key: "primary",
-      label: isPrimary
-        ? t("botsTheme.primary.unset", "取消主专家")
-        : t("botsTheme.primary.set", "设为主专家"),
-      icon: <Crown size={14} />,
-      onClick: ({ domEvent }) => {
-        domEvent.stopPropagation();
-        onTogglePrimary(agent.agent_id);
-      },
-    },
-    {
-      key: "new-chat",
-      label: t("botsTheme.sidebar.newChat", "新建会话"),
-      icon: <Plus size={14} />,
-      onClick: ({ domEvent }) => {
-        domEvent.stopPropagation();
-        onNewChat(agent.agent_id);
-      },
-    },
-    ...(canEdit
-      ? [
-          {
-            key: "edit",
-            label: t("botsTheme.sidebar.botSettings", "专家设置"),
-            icon: <Settings2 size={14} />,
-            onClick: ({
-              domEvent,
-            }: {
-              domEvent: { stopPropagation(): void };
-            }) => {
-              domEvent.stopPropagation();
-              onEditBot(agent);
-            },
-          },
-        ]
-      : []),
-  ];
-
   const isHero = variant === "hero";
 
   return (
@@ -416,7 +390,7 @@ const BotRowItem = memo(function BotRowItem({
       data-slot={isHero ? "bots-primary-hero" : "bots-list-item"}
       data-agent-id={agent.agent_id}
       className={cn(
-        "rounded-[8px] transition-colors",
+        "rounded-lg transition-colors",
         isHero
           ? "border border-border bg-muted/40 p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
           : "border border-transparent",
@@ -467,9 +441,9 @@ const BotRowItem = memo(function BotRowItem({
           }
         }}
         className={cn(
-          "group/bot relative flex min-w-0 cursor-pointer items-center gap-2 rounded-[6px] px-1.5 py-1 transition-colors select-none",
+          "group/bot relative flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 transition-colors select-none",
           isActive
-            ? "text-foreground"
+            ? "bg-sidebar-accent/45 text-foreground"
             : "text-foreground/90 hover:bg-sidebar-accent/65",
         )}
       >
@@ -477,7 +451,7 @@ const BotRowItem = memo(function BotRowItem({
         <div className="relative flex size-9 shrink-0 items-center justify-center">
           {(() => {
             let iconNode: React.ReactNode = (
-              <span className="inline-flex overflow-hidden rounded-[6px]">
+              <span className="inline-flex overflow-hidden rounded-md">
                 <ExpertIcon
                   iconName={agent.icon_name || undefined}
                   iconUrl={agent.icon_url || undefined}
@@ -518,20 +492,20 @@ const BotRowItem = memo(function BotRowItem({
               {agent.bridge && (
                 <Badge
                   variant="outline"
-                  className="h-4 shrink-0 px-1 py-0 text-[9px] font-normal text-muted-foreground"
+                  className="h-4 shrink-0 px-1 py-0 text-[10px] font-normal text-muted-foreground"
                 >
                   Bridge
                 </Badge>
               )}
             </div>
 
-            {/* Trailing cluster: timestamp by default, hover actions overlay it; expand control stays visible. */}
+            {/* Trailing cluster: timestamp by default, hover/focus actions overlay it; expand control stays visible. */}
             <div className="flex h-5 shrink-0 items-center justify-end gap-0.5">
               <div className="relative flex h-5 min-w-[42px] items-center justify-end">
                 <div
                   className={cn(
-                    "flex items-center gap-1 group-hover/bot:hidden",
-                    menuOpen && "hidden",
+                    "flex items-center gap-1 transition-opacity group-hover/bot:opacity-0 group-focus-within/bot:opacity-0",
+                    menuOpen && "opacity-0",
                   )}
                 >
                   {unread > 0 && (
@@ -547,75 +521,124 @@ const BotRowItem = memo(function BotRowItem({
                 </div>
                 <div
                   className={cn(
-                    "absolute right-0 top-0 hidden items-center gap-0.5 group-hover/bot:flex",
-                    menuOpen && "!flex",
+                    "pointer-events-none absolute right-0 top-0 flex items-center gap-0.5 opacity-0 transition-opacity group-hover/bot:pointer-events-auto group-hover/bot:opacity-100 group-focus-within/bot:pointer-events-auto group-focus-within/bot:opacity-100",
+                    menuOpen && "!pointer-events-auto !opacity-100",
                   )}
                 >
-                  <Tooltip
-                    title={t("botsTheme.sidebar.newChat", "新建会话")}
-                    placement="top"
-                  >
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onNewChat(agent.agent_id);
+                          }}
+                          aria-label={t(
+                            "botsTheme.sidebar.newChat",
+                            "新建会话",
+                          )}
+                          className="inline-flex size-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
+                        >
+                          <Plus size={13} strokeWidth={2} />
+                        </button>
+                      }
+                    />
+                    <TooltipContent side="top">
+                      {t("botsTheme.sidebar.newChat", "新建会话")}
+                    </TooltipContent>
+                  </Tooltip>
+                  <Menu open={menuOpen} onOpenChange={setMenuOpen}>
+                    <MenuTrigger
+                      render={
+                        <button
+                          type="button"
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={t("common.more", "更多")}
+                          className="inline-flex size-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
+                        >
+                          <MoreHorizontal size={13} strokeWidth={2} />
+                        </button>
+                      }
+                    />
+                    <MenuContent side="bottom" align="end" className="min-w-36">
+                      <MenuItem
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onTogglePrimary(agent.agent_id);
+                        }}
+                        className="gap-2 text-[13px]"
+                      >
+                        <Crown size={14} />
+                        <span>
+                          {isPrimary
+                            ? t("botsTheme.primary.unset", "取消主专家")
+                            : t("botsTheme.primary.set", "设为主专家")}
+                        </span>
+                      </MenuItem>
+                      <MenuItem
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onNewChat(agent.agent_id);
+                        }}
+                        className="gap-2 text-[13px]"
+                      >
+                        <Plus size={14} />
+                        <span>
+                          {t("botsTheme.sidebar.newChat", "新建会话")}
+                        </span>
+                      </MenuItem>
+                      {canEdit && (
+                        <MenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEditBot(agent);
+                          }}
+                          className="gap-2 text-[13px]"
+                        >
+                          <Settings2 size={14} />
+                          <span>
+                            {t("botsTheme.sidebar.botSettings", "专家设置")}
+                          </span>
+                        </MenuItem>
+                      )}
+                    </MenuContent>
+                  </Menu>
+                </div>
+              </div>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onNewChat(agent.agent_id);
+                        onToggleExpand(agent.agent_id);
                       }}
-                      aria-label={t("botsTheme.sidebar.newChat", "新建会话")}
-                      className="inline-flex size-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
+                      aria-label={
+                        isExpanded
+                          ? t("botsTheme.sidebar.collapseBot", "折叠会话")
+                          : t("botsTheme.sidebar.expandBot", "展开会话")
+                      }
+                      aria-expanded={isExpanded}
+                      className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
-                      <Plus size={13} strokeWidth={2} />
+                      <ChevronRight
+                        size={12}
+                        strokeWidth={2}
+                        className={cn(
+                          "transition-transform duration-150",
+                          isExpanded && "rotate-90",
+                        )}
+                      />
                     </button>
-                  </Tooltip>
-                  <Dropdown
-                    menu={{ items: botMenuItems }}
-                    trigger={["click"]}
-                    placement="bottomRight"
-                    open={menuOpen}
-                    onOpenChange={setMenuOpen}
-                  >
-                    <button
-                      type="button"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={t("common.more", "更多")}
-                      className="inline-flex size-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
-                    >
-                      <MoreHorizontal size={13} strokeWidth={2} />
-                    </button>
-                  </Dropdown>
-                </div>
-              </div>
-              <Tooltip
-                title={
-                  isExpanded
-                    ? t("botsTheme.sidebar.collapseBot", "折叠会话")
-                    : t("botsTheme.sidebar.expandBot", "展开会话")
-                }
-                placement="top"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleExpand(agent.agent_id);
-                  }}
-                  aria-label={
-                    isExpanded
-                      ? t("botsTheme.sidebar.collapseBot", "折叠会话")
-                      : t("botsTheme.sidebar.expandBot", "展开会话")
                   }
-                  aria-expanded={isExpanded}
-                  className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                >
-                  <ChevronRight
-                    size={12}
-                    strokeWidth={2}
-                    className={cn(
-                      "transition-transform duration-150",
-                      isExpanded && "rotate-90",
-                    )}
-                  />
-                </button>
+                />
+                <TooltipContent side="top">
+                  {isExpanded
+                    ? t("botsTheme.sidebar.collapseBot", "折叠会话")
+                    : t("botsTheme.sidebar.expandBot", "展开会话")}
+                </TooltipContent>
               </Tooltip>
             </div>
           </div>

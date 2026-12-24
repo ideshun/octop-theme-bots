@@ -13,7 +13,7 @@ describe("useBotsAccordion", () => {
     expect(result.current.allCollapsed).toBe(false);
   });
 
-  it("collapses all bots immediately and restores previous expanded set on second toggle", () => {
+  it("collapses all bots and expands all provided bots on second toggle", () => {
     const { result } = renderHook(() => useBotsAccordion(5, "bot-1"));
 
     act(() => {
@@ -24,23 +24,24 @@ describe("useBotsAccordion", () => {
 
     // One-click Collapse All
     act(() => {
-      result.current.toggleCollapseAll("bot-1");
+      result.current.toggleCollapseAll(["bot-1", "bot-2", "bot-3"]);
     });
     expect(result.current.allCollapsed).toBe(true);
     expect(result.current.isExpanded("bot-1")).toBe(false);
     expect(result.current.isExpanded("bot-2")).toBe(false);
     expect(localStorage.getItem(botsAccordionStorageKey(5))).toBe("[]");
 
-    // Clicking again restores the previously expanded bots
+    // Clicking again expands ALL provided bots
     act(() => {
-      result.current.toggleCollapseAll("bot-3");
+      result.current.toggleCollapseAll(["bot-1", "bot-2", "bot-3"]);
     });
     expect(result.current.allCollapsed).toBe(false);
     expect(result.current.isExpanded("bot-1")).toBe(true);
     expect(result.current.isExpanded("bot-2")).toBe(true);
+    expect(result.current.isExpanded("bot-3")).toBe(true);
   });
 
-  it("expands fallback active bot when restoring without prior snapshot", () => {
+  it("expands fallback active bot when restoring with a single string id", () => {
     localStorage.setItem(botsAccordionStorageKey(9), "[]");
     const { result } = renderHook(() => useBotsAccordion(9, "bot-active"));
 
