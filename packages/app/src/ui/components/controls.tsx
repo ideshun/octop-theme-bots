@@ -2,6 +2,7 @@
 import {
   Fragment,
   createContext,
+  isValidElement,
   useContext,
   useEffect,
   useId,
@@ -1325,6 +1326,30 @@ Upload.LIST_IGNORE = "LIST_IGNORE";
 
 /* ------------------------------- AutoComplete ------------------------------ */
 
+/**
+ * Display-only props we allow to be inherited from a child element passed to
+ * ``AutoComplete`` (legacy antd idiom ``<AutoComplete><Input/></AutoComplete>``).
+ *
+ * ``children`` itself is never forwarded: ``<input>`` is a void element, so
+ * React 19 throws "input is a void element tag and must neither have children"
+ * when it leaks through ``...rest``.
+ */
+const AUTOCOMPLETE_CHILD_PROPS = [
+  "placeholder",
+  "spellCheck",
+  "autoComplete",
+  "autoFocus",
+  "id",
+  "name",
+  "title",
+  "aria-label",
+  "aria-describedby",
+  "aria-invalid",
+  "inputMode",
+  "maxLength",
+  "tabIndex",
+] as const;
+
 export function AutoComplete({
   value,
   defaultValue,
@@ -1337,6 +1362,7 @@ export function AutoComplete({
   allowClear,
   className,
   style,
+  children,
   ...rest
 }: {
   value?: string;
@@ -1357,12 +1383,28 @@ export function AutoComplete({
   notFoundContent?: ReactNode;
   className?: string;
   style?: CSSProperties;
+  /**
+   * Legacy antd idiom: ``<AutoComplete><Input .../></AutoComplete>``. Only a
+   * safe subset of the child's props is inherited (see
+   * ``AUTOCOMPLETE_CHILD_PROPS``); the element itself is never rendered or
+   * forwarded, because ``<input>`` cannot have children in React 19.
+   */
+  children?: ReactNode;
   [key: string]: any;
 }) {
   const [inner, setInner] = useState(defaultValue ?? "");
   const current = value ?? inner;
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLDivElement>(null);
+  const inheritedProps = useMemo<Record<string, unknown>>(() => {
+    if (!isValidElement(children)) return {};
+    const props = (children.props ?? {}) as Record<string, unknown>;
+    const picked: Record<string, unknown> = {};
+    for (const key of AUTOCOMPLETE_CHILD_PROPS) {
+      if (props[key] !== undefined) picked[key] = props[key];
+    }
+    return picked;
+  }, [children]);
   const { surfaceRef, style: popupStyle } = useFloating(anchorRef, open, {
     placement: "bottom",
     offset: 4,
@@ -1395,8 +1437,14 @@ export function AutoComplete({
     <div className={cn("relative w-full", className)} style={style}>
       <div ref={anchorRef} className="relative">
         <input
+          {...inheritedProps}
           value={current}
-          placeholder={placeholder}
+          placeholder={
+            placeholder ??
+            (typeof inheritedProps.placeholder === "string"
+              ? inheritedProps.placeholder
+              : undefined)
+          }
           disabled={disabled}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
