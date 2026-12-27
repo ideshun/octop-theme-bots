@@ -142,8 +142,10 @@ describe("<Overview />", () => {
       />,
     );
 
-    await screen.findByText("记忆处理进度");
-    fireEvent.click(screen.getByRole("button", { name: /对话记忆/ }));
+    const conversationsBtn = await screen.findByRole("button", {
+      name: /对话记忆/,
+    });
+    fireEvent.click(conversationsBtn);
     fireEvent.click(screen.getByRole("button", { name: /待处理/ }));
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(onViewConversations).toHaveBeenCalledOnce();
@@ -170,8 +172,12 @@ describe("<Overview />", () => {
   it("refreshes all overview sources", async () => {
     stubOverview();
     render(<Overview agentId="ZYWZTD" />);
-    await waitFor(() => expect(api.statsCounts).toHaveBeenCalledOnce());
-    fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+    const refreshBtn = screen.getByRole("button", { name: "刷新" });
+    await waitFor(() => {
+      expect(api.statsCounts).toHaveBeenCalledOnce();
+      expect(refreshBtn).toBeEnabled();
+    });
+    fireEvent.click(refreshBtn);
     await waitFor(() => expect(api.statsCounts).toHaveBeenCalledTimes(2));
     expect(api.getExtractConfig).toHaveBeenCalledTimes(2);
   });

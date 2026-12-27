@@ -75,11 +75,8 @@ describe("<ProfileOverview />", () => {
 
     render(<ProfileOverview agentId="ZYWZTD" />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText(/用户画像/).length).toBeGreaterThan(0);
-    });
-
-    expect(screen.getByText(/只喝美式咖啡/)).toBeInTheDocument();
+    expect(await screen.findByText(/只喝美式咖啡/)).toBeInTheDocument();
+    expect(screen.getAllByText(/用户画像/).length).toBeGreaterThan(0);
     expect(screen.getByText(/记忆模块的设计文档/)).toBeInTheDocument();
     expect(screen.getByText(/出生于1995年/)).toBeInTheDocument();
     expect(screen.getByText("Bo5heng项目")).toBeInTheDocument();
@@ -105,10 +102,8 @@ describe("<ProfileOverview />", () => {
 
     render(<ProfileOverview agentId="ZYWZTD" />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText(/用户画像/).length).toBeGreaterThan(0);
-    });
-    expect(screen.getByText(/Octop 还在了解你/)).toBeInTheDocument();
+    expect(await screen.findByText(/Octop 还在了解你/)).toBeInTheDocument();
+    expect(screen.getAllByText(/用户画像/).length).toBeGreaterThan(0);
   });
 
   it("caps a section at 6 rows and shows 查看全部 that calls onViewAll", async () => {
@@ -148,11 +143,12 @@ describe("<ProfileOverview />", () => {
 
     render(<ProfileOverview agentId="ZYWZTD" />);
 
+    const refreshBtn = screen.getByRole("button", { name: "刷新" });
     await waitFor(() => {
       expect(api.statsCounts).toHaveBeenCalledTimes(1);
+      expect(refreshBtn).toBeEnabled();
     });
 
-    const refreshBtn = screen.getByRole("button");
     fireEvent.click(refreshBtn);
 
     await waitFor(() => {

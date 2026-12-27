@@ -70,9 +70,14 @@ describe("thinking display preference", () => {
     const { rerender } = render(
       <AssistantProcessSummary split={split} isStreaming />,
     );
-    expect(screen.getByText("Thinking content")).toBeInTheDocument();
+    expect(screen.getByText("Thinking content")).toBeVisible();
     rerender(<AssistantProcessSummary split={split} isStreaming={false} />);
-    expect(screen.queryByText("Thinking content")).not.toBeInTheDocument();
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    // keepMounted preserves the opened panel in DOM while Base UI hides it
+    expect(screen.getByText("Thinking content")).not.toBeVisible();
   });
 
   it("collapses by default while streaming in team chats", () => {
@@ -218,7 +223,7 @@ describe("thinking display preference", () => {
       screen.getByRole("menuitem", { name: /chat.collapseThinking/ }),
     );
     expect(localStorage.getItem(COLLAPSE_THINKING_SOLO_KEY)).toBe("true");
-    expect(screen.queryByText("Thinking content")).not.toBeInTheDocument();
+    expect(screen.getByText("Thinking content")).not.toBeVisible();
     unmount();
     render(
       <>
@@ -226,6 +231,7 @@ describe("thinking display preference", () => {
         <AssistantProcessSummary split={thinkingSplit()} isStreaming />
       </>,
     );
+    // Fresh mount while collapsed stays lazily unmounted
     expect(screen.queryByText("Thinking content")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "更多" }));
     expect(
