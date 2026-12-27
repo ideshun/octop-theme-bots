@@ -6,6 +6,12 @@
   <a href="README.md">English</a> · <b>中文</b>
 </p>
 
+<p align="center">
+  <a href="https://github.com/ideshun/octop-theme-bots/releases"><img src="https://img.shields.io/github/v/release/ideshun/octop-theme-bots?style=flat-square&label=Release" alt="最新版本" /></a>
+  <a href="#联系方式"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-967323892-12B7F5?style=flat-square&logo=tencentqq&logoColor=white" alt="QQ 群 967323892" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ideshun/octop-theme-bots?style=flat-square" alt="MIT License" /></a>
+</p>
+
 基于 shadcn 打造的三栏式 Bots 工作台主题，把重点聚焦到专家，与 Octop 控制台界面 100% 对齐。
 
 - **左栏** — 专家侧栏：每位专家独立的会话树，支持置顶、派生、重命名、实时工作状态徽标；专家折叠时当前会话仍然常显。

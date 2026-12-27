@@ -6,6 +6,12 @@
   <b>English</b> · <a href="README_CN.md">中文</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/ideshun/octop-theme-bots/releases"><img src="https://img.shields.io/github/v/release/ideshun/octop-theme-bots?style=flat-square&label=Release" alt="Latest Release" /></a>
+  <a href="#contact"><img src="https://img.shields.io/badge/QQ_Group-967323892-12B7F5?style=flat-square&logo=tencentqq&logoColor=white" alt="QQ Group 967323892" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ideshun/octop-theme-bots?style=flat-square" alt="MIT License" /></a>
+</p>
+
 A shadcn-crafted **three-column Bots workspace theme** for Octop, focused on experts and 100% aligned with the Octop console UI.
 
 - **Left** — expert sidebar with per-expert session trees, pinning, forking, renaming, live work-status badges, and a persistent active-session row even when experts are collapsed.
