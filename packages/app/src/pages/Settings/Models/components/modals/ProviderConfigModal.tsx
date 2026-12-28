@@ -705,7 +705,7 @@ export function ProviderConfigModal({
     // undefined is skipped by setFieldsValue, so an empty default has to be
     // reset or the previous provider's model stays selected.
     if (savedModel) form.setFieldValue("model", savedModel);
-    else form.resetFields(["model"]);
+    else form.setFieldValue("model", "");
     setDraftModels(
       (provider.models ?? []).map((m) => ({
         ...m,
@@ -743,7 +743,7 @@ export function ProviderConfigModal({
       selected &&
       !provider.models.some((m) => m.id === selected && m.enabled !== false)
     ) {
-      form.resetFields(["model"]);
+      form.setFieldValue("model", "");
     }
   }, [form, isCodexOAuth, open, provider.models]);
 
@@ -1550,7 +1550,7 @@ export function ProviderConfigModal({
         <SheetFooter className="shrink-0 flex-row items-center justify-end gap-2 border-t border-border">
           <div className={MODAL_FOOTER_CLASS}>
             <div className={MODAL_FOOTER_LEFT_CLASS}>
-              {hasApiKey && !isOnnx && (
+              {hasApiKey && !isOnnx && !needsOAuth && (
                 <Button danger size="small" onClick={handleRevoke}>
                   {t("models.revokeAuthorization")}
                 </Button>

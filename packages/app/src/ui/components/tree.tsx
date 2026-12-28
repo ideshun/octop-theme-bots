@@ -658,6 +658,7 @@ export function TreeSelect({
               "max-h-[280px] overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md animate-in",
               classNames?.popup?.root,
             )}
+            onClick={(event) => event.stopPropagation()}
           >
             {visible.length === 0 ? (
               <div className="px-2 py-4 text-center text-sm text-muted-foreground">

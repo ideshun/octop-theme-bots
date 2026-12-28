@@ -232,7 +232,10 @@ export default function BotsAppShell() {
   const registerChatStage = useCallback(
     (bridge: BotsChatStageBridge | null) => {
       chatStageRef.current = bridge;
-      setChatStage(bridge);
+      // Re-registering the same bridge must not re-render the shell: this state
+      // is part of the workspace context value, and a needless update here
+      // re-renders the Chat page, which registers again → infinite loop.
+      setChatStage((prev) => (prev === bridge ? prev : bridge));
     },
     [],
   );
