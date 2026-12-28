@@ -95,7 +95,7 @@ export const AGENT_CARD2_CHAT_BTN_CLASS =
 export const AGENT_CARD_ERROR_WRAP_CLASS = "mx-5 mt-0 mb-2 min-w-0";
 
 export const AGENT_CARD_ERROR_CLASS =
-  "flex min-w-0 cursor-help items-start gap-1.5 rounded-sm border border-[#ffa39e] bg-[#fff1f0] px-2 py-1.5 text-xs text-[#ff4d4f]";
+  "flex min-w-0 cursor-help items-start gap-1.5 rounded-sm border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive";
 
 export const AGENT_CARD_ERROR_ICON_CLASS = "mt-px shrink-0";
 

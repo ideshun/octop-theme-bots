@@ -16,7 +16,10 @@ export function useKeepInVisualViewport(
 
     let raf = 0;
 
+    const root = document.documentElement;
+
     const clear = () => {
+      root.style.removeProperty("--chat-composer-translate-y");
       const node = ref.current;
       if (!node) return;
       node.style.removeProperty("translate");
@@ -28,14 +31,19 @@ export function useKeepInVisualViewport(
       raf = window.requestAnimationFrame(() => {
         const node = ref.current;
         if (!node) return;
+        root.style.removeProperty("--chat-composer-translate-y");
         node.style.removeProperty("translate");
         const overflow = measureVisualViewportOverflow(
           node.getBoundingClientRect().bottom,
           vv,
         );
         if (overflow > 0.5) {
+          const shift = Math.ceil(overflow);
           node.style.willChange = "translate";
-          node.style.translate = `0 ${-Math.ceil(overflow)}px`;
+          node.style.translate = `0 ${-shift}px`;
+          // Let the message scroller reserve the same height so the last
+          // message stays scrollable above the lifted composer.
+          root.style.setProperty("--chat-composer-translate-y", `${shift}px`);
         }
       });
     };

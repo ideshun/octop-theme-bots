@@ -291,3 +291,35 @@ describe("ChatInput prefill clear-on-send", () => {
     expect(onQueue).not.toHaveBeenCalled();
   });
 });
+
+describe("mobile composer stacking and min-width", () => {
+  it("keeps the translated composer above .chat-content (z-[1])", () => {
+    render(
+      <ChatInput
+        onSend={vi.fn()}
+        onCancel={vi.fn()}
+        onNewChat={vi.fn()}
+        isStreaming={false}
+        agentId="agent-1"
+        threadId="thread-1"
+        leading={<span>bridge bar</span>}
+      />,
+    );
+
+    const composer = document.getElementById("octop-chat-file-drop");
+    expect(composer).toBeTruthy();
+    expect(composer?.className).toContain("relative");
+    expect(composer?.className).toContain("z-[2]");
+
+    // Narrow containers must not be forced to 280px min-width by Tailwind
+    // utilities overriding the chat.css container-query min-width: 0.
+    for (const el of [
+      composer?.querySelector(".chat-input-wrapper"),
+      screen.getByText("bridge bar").parentElement,
+    ]) {
+      expect(el?.className).toContain("min-w-0");
+      expect(el?.className).toContain("md:min-w-[280px]");
+      expect(el?.className).not.toContain(" min-w-[280px]");
+    }
+  });
+});

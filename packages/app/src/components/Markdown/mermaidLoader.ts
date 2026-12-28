@@ -12,7 +12,8 @@ export async function loadMermaid() {
     mermaidModule.initialize({
       startOnLoad: false,
       theme: "default",
-      securityLevel: "loose",
+      securityLevel: "strict",
+      htmlLabels: false,
       fontFamily: "inherit",
     });
   }

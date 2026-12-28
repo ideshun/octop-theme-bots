@@ -30,7 +30,7 @@ function MenuContent({
         <MenuPrimitive.Popup
           data-slot="menu-content"
           className={cn(
-            "min-w-[8rem] rounded-[12px] border-0 bg-popover p-1 text-popover-foreground shadow-[var(--shadow-float)] outline-none",
+            "min-w-[8rem] max-h-[min(70dvh,calc(100dvh-16px))] max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-[12px] border-0 bg-popover p-1 text-popover-foreground shadow-[var(--shadow-float)] outline-none",
             popupMotion,
             className,
           )}
@@ -101,7 +101,7 @@ function MenuSubContent({
         <MenuPrimitive.Popup
           data-slot="menu-sub-content"
           className={cn(
-            "min-w-[8rem] rounded-[12px] border-0 bg-popover p-1 text-popover-foreground shadow-[var(--shadow-float)] outline-none",
+            "min-w-[8rem] max-h-[min(70dvh,calc(100dvh-16px))] max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-[12px] border-0 bg-popover p-1 text-popover-foreground shadow-[var(--shadow-float)] outline-none",
             popupMotion,
             className,
           )}

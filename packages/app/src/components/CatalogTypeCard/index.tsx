@@ -53,7 +53,6 @@ export const CatalogTypeCard = memo(function CatalogTypeCard({
       onClick={() => !disabled && onClick()}
       role="button"
       tabIndex={disabled ? -1 : 0}
-      onKeyDown={(e) => e.key === "Enter" && !disabled && onClick()}
     >
       {configuredBadge}
       <OctopCardHeader centered>

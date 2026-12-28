@@ -181,6 +181,7 @@ export default function SkillPackagesTab({
   };
 
   const handleToggleMount = (pack: SkillPackage, enabled: boolean) => {
+    if (mountingId !== null) return;
     if (enabled && !packagesSupported) return;
     const next = enabled
       ? [...mountedIds, pack.id]
@@ -330,9 +331,6 @@ export default function SkillPackagesTab({
               className={SHRINK_CARD_CLASS}
               clickable
               onClick={() => void openDetail(pack)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && void openDetail(pack)}
             >
               <OctopCardHeader>
                 <OctopCardIcon
@@ -371,7 +369,9 @@ export default function SkillPackagesTab({
                   <Switch
                     size="small"
                     checked={mounted}
-                    disabled={!packagesSupported && !mounted}
+                    disabled={
+                      mountingId !== null || (!packagesSupported && !mounted)
+                    }
                     loading={mountingId === pack.id}
                     onChange={(checked) => handleToggleMount(pack, checked)}
                     aria-label={

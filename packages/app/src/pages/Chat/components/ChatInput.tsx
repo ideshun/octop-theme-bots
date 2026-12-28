@@ -1053,7 +1053,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         data-octop-chat-drop="1"
         data-slot="ai-prompt-input"
         className={cn(
-          "chat-input shrink-0 bg-background px-[var(--chat-composer-pad-x,24px)] pt-1.5 pb-4 max-md:px-3 max-md:pt-1.5 max-md:pb-[max(env(safe-area-inset-bottom,0px),var(--keyboard-offset,0px))] max-md:transition-[padding-bottom] max-md:duration-150 max-md:ease-[ease]",
+          "chat-input relative z-[2] shrink-0 bg-background px-[var(--chat-composer-pad-x,24px)] pt-1.5 pb-4 max-md:px-3 max-md:pt-1.5 max-md:pb-[max(env(safe-area-inset-bottom,0px),var(--keyboard-offset,0px))] max-md:transition-[padding-bottom] max-md:duration-150 max-md:ease-[ease]",
           showDrop && "group/drop-active",
         )}
         onDragEnter={handleShellDragEnter}
@@ -1062,7 +1062,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         onDrop={handleShellDrop}
       >
         {leading ? (
-          <div className="mx-auto mt-0 mb-2 max-w-[var(--chat-composer-max,960px)] min-w-[280px] pl-2">
+          <div className="mx-auto mt-0 mb-2 max-w-[var(--chat-composer-max,960px)] min-w-0 pl-2 md:min-w-[280px]">
             {leading}
           </div>
         ) : null}
@@ -1073,7 +1073,7 @@ const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         ) : null}
         <PromptInput
           className={cn(
-            "chat-input-wrapper relative mx-auto my-0 min-h-0 w-full max-w-[var(--chat-composer-max,960px)] min-w-[280px] rounded-[10px] border border-border bg-white px-3 pt-2 pb-2 shadow-[var(--shadow-surface)] transition-[border-color,box-shadow,transform] duration-200 ease-[var(--octop-ease)] hover:border-[var(--border-strong)] focus-within:border-[var(--border-strong)] focus-within:bg-white focus-within:ring-0 dark:bg-card dark:focus-within:bg-card max-md:min-h-0 max-md:px-3 max-md:py-2.5",
+            "chat-input-wrapper relative mx-auto my-0 min-h-0 w-full max-w-[var(--chat-composer-max,960px)] min-w-0 md:min-w-[280px] rounded-[10px] border border-border bg-white px-3 pt-2 pb-2 shadow-[var(--shadow-surface)] transition-[border-color,box-shadow,transform] duration-200 ease-[var(--octop-ease)] hover:border-[var(--border-strong)] focus-within:border-[var(--border-strong)] focus-within:bg-white focus-within:ring-0 dark:bg-card dark:focus-within:bg-card max-md:min-h-0 max-md:px-3 max-md:py-2.5",
             showDrop &&
               "scale-[1.005] border-[var(--focus-accent)] bg-accent ring-[3px] ring-[color-mix(in_srgb,var(--focus-accent)_18%,transparent)]",
           )}

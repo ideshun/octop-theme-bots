@@ -24,7 +24,7 @@ interface PackageSkillCardProps {
   skill: SkillPackageSkill;
   canMutate: boolean;
   onClick: () => void;
-  onDelete?: () => void;
+  onDelete?: () => void | Promise<unknown>;
 }
 
 const DEFAULT_COLOR = "var(--primary)";
@@ -46,9 +46,6 @@ export function PackageSkillCard({
       className={SHRINK_CARD_CLASS}
       clickable
       onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
       <OctopCardHeader>
         <OctopCardIcon

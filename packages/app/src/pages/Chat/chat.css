@@ -404,6 +404,7 @@ html[data-theme="dark"] [data-dock-panel] {
   .messageList {
     scrollbar-gutter: auto;
     scrollbar-width: none;
+    padding-bottom: calc(0.875rem + var(--chat-composer-translate-y, 0px));
   }
 
   .messageList::-webkit-scrollbar {

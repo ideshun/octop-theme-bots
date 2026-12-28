@@ -16,7 +16,7 @@ interface PackageSkillsTableProps {
   skills: SkillPackageSkill[];
   canMutate: boolean;
   onView: (skill: SkillPackageSkill) => void;
-  onDelete?: (skill: SkillPackageSkill) => void;
+  onDelete?: (skill: SkillPackageSkill) => void | Promise<unknown>;
 }
 
 export default function PackageSkillsTable({
