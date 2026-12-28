@@ -90,10 +90,10 @@ const HEALTH_LABEL: Record<Health, string> = {
 
 // 健康绿、关注（60%–80%）橙、异常（≥80%）红、离线灰
 const HEALTH_COLOR: Record<Health, [string, string, string]> = {
-  healthy: ["#dff3e9", "#398b6e", "#c4e8d7"],
-  warning: ["#fdf3e8", "#c56a12", "#f3d7b4"],
-  critical: ["#fdefef", "#c64756", "#f4d0d4"],
-  offline: ["#f1f3f6", "#a3abb8", "#dce0e6"],
+  healthy: ["var(--success-surface)", "var(--success-foreground)", "color-mix(in srgb, var(--success) 28%, transparent)"],
+  warning: ["var(--warning-surface)", "var(--warning-foreground)", "color-mix(in srgb, var(--warning) 28%, transparent)"],
+  critical: ["var(--destructive-surface)", "var(--destructive-foreground)", "color-mix(in srgb, var(--destructive) 28%, transparent)"],
+  offline: ["var(--muted)", "var(--muted-foreground)", "var(--border)"],
 };
 
 function toHealth(
@@ -180,7 +180,7 @@ function Ring({ percent, color }: { percent: number; color: string }) {
         cy="20"
         r={radius}
         fill="none"
-        stroke="#edf3f0"
+        stroke="var(--border)"
         strokeWidth="3.4"
       />
       <circle
@@ -406,18 +406,18 @@ export default function CloudOverviewBoard({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--muted-foreground)_transparent]">
-      <div className="flex min-h-[34px] flex-none items-center gap-[9px] rounded-[7px] border border-[#dfe9f7] bg-[linear-gradient(100deg,#f4f9ff,#f8fbff_52%,#f5f8fd)] px-3 py-[7px] text-xs text-[#55708f] max-[760px]:flex-wrap max-[760px]:text-xs">
-        <Shield size={14} className="flex-none text-[#6f9ad0]" />
-        <span className="font-[550] text-[#2f6fb5]">
+      <div className="flex min-h-[34px] flex-none items-center gap-[9px] rounded-[7px] border border-info/25 bg-info-surface px-3 py-[7px] text-xs text-info-foreground max-[760px]:flex-wrap max-[760px]:text-xs">
+        <Shield size={14} className="flex-none text-info" />
+        <span className="font-[550] text-info-foreground">
           {!summary.total
             ? "暂无匹配节点"
             : summary.critical
             ? "集群整体稳态 · 局部负载异常"
             : "集群整体稳态"}
         </span>
-        <span className="text-[#d6c7bd]">/</span>
+        <span className="text-border">/</span>
         <span>{summary.attention} 个节点需要关注</span>
-        <span className="ml-auto whitespace-nowrap text-[#a48d7e] max-[760px]:ml-0 max-[760px]:w-full">
+        <span className="ml-auto whitespace-nowrap text-muted-foreground max-[760px]:ml-0 max-[760px]:w-full">
           {sampledAt
             ? `采样 ${formatServerClock(sampledAt * 1000, timeZone, true)}`
             : "等待采样"}
@@ -475,7 +475,7 @@ export default function CloudOverviewBoard({
           </div>
           <Spark values={cpuSeries} color="#4a86d8" />
           <div className={KPI_FOOT_CLASS}>
-            <span className="text-[#2f6fb5]">
+            <span className="text-info-foreground">
               {summary.cpuAvg === null
                 ? "暂无采样"
                 : summary.cpuAvg >= WARN_MIN
@@ -505,7 +505,7 @@ export default function CloudOverviewBoard({
           <Spark values={netSeries} color="#87a4ce" />
           <div className={KPI_FOOT_CLASS}>
             <span>↓ {summary.netIn.toFixed(0)} M</span>
-            <span className="text-[#d5dae2]">/</span>
+            <span className="text-border">/</span>
             <span>↑ {summary.netOut.toFixed(0)} M</span>
           </div>
         </article>
@@ -517,7 +517,7 @@ export default function CloudOverviewBoard({
             <div>
               <div className="flex min-w-0 items-center gap-[7px]">
                 <h2 className={PANEL_TITLE_CLASS}>节点运行矩阵</h2>
-                <span className="rounded-[4px] border border-[#e9ecf0] px-[5px] py-px [font-family:var(--sc-mono)] text-xs text-[#a0a8b4]">
+                <span className="rounded-[4px] border border-border px-[5px] py-px [font-family:var(--sc-mono)] text-xs text-muted-foreground">
                   {visible.length}
                 </span>
               </div>
@@ -525,7 +525,7 @@ export default function CloudOverviewBoard({
                 按地域分组 · 点击节点查看指标详情
               </p>
             </div>
-            <div className="inline-flex flex-none items-center gap-px rounded-[6px] bg-[#eef0f4] p-[3px]">
+            <div className="inline-flex flex-none items-center gap-px rounded-[6px] bg-muted p-[3px]">
               {(
                 [
                   ["health", "健康"],
@@ -559,12 +559,12 @@ export default function CloudOverviewBoard({
               ).length;
               return (
                 <div key={group.region.id} className="min-w-0">
-                  <div className="mb-2 flex items-center justify-between gap-1 text-xs text-[#677182]">
+                  <div className="mb-2 flex items-center justify-between gap-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5 whitespace-nowrap">
-                      <i className="h-[5px] w-[5px] rounded-[1px] bg-[#aab6c5]" />
+                      <i className="h-[5px] w-[5px] rounded-[1px] bg-muted-foreground/50" />
                       {group.region.name}
                     </span>
-                    <span className="[font-family:var(--sc-mono)] text-xs whitespace-nowrap text-[#a7aeba]">
+                    <span className="[font-family:var(--sc-mono)] text-xs whitespace-nowrap text-muted-foreground">
                       {onlineCount}/{group.items.length} 在线
                       {attentionCount ? ` · ${attentionCount} 关注` : ""}
                     </span>
@@ -576,7 +576,7 @@ export default function CloudOverviewBoard({
                         <button
                           key={node.id}
                           type="button"
-                          className="group relative flex h-[31px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-[4px] border border-transparent p-0 [font-family:var(--sc-mono)] text-xs transition-[transform,box-shadow] duration-120 ease-in-out hover:z-[1] hover:border-[color-mix(in_srgb,var(--foreground)_25%,transparent)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.06)] data-[health=critical]:before:absolute data-[health=critical]:before:top-px data-[health=critical]:before:left-[3px] data-[health=critical]:before:text-[7px] data-[health=critical]:before:font-bold data-[health=critical]:before:content-['!'] data-[health=offline]:!border-dashed data-[health=offline]:!border-[#dce0e6] data-[health=offline]:!bg-[#f1f3f6] data-[health=offline]:!text-[#a3abb8]"
+                          className="group relative flex h-[31px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-[4px] border border-transparent p-0 [font-family:var(--sc-mono)] text-xs transition-[transform,box-shadow] duration-120 ease-in-out hover:z-[1] hover:border-[color-mix(in_srgb,var(--foreground)_25%,transparent)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.06)] data-[health=critical]:before:absolute data-[health=critical]:before:top-px data-[health=critical]:before:left-[3px] data-[health=critical]:before:text-[7px] data-[health=critical]:before:font-bold data-[health=critical]:before:content-['!'] data-[health=offline]:!border-dashed data-[health=offline]:!border-border data-[health=offline]:!bg-muted data-[health=offline]:!text-muted-foreground"
                           data-health={node.health}
                           style={{
                             background: bg,
@@ -604,7 +604,7 @@ export default function CloudOverviewBoard({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-[11px] border-t border-[#f0f2f5] px-4 py-2.5 text-xs text-[#8b94a2]">
+          <div className="flex flex-wrap items-center gap-[11px] border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
             {(metric === "health"
               ? [
                   ["健康", TONE.good.stroke],
@@ -622,13 +622,13 @@ export default function CloudOverviewBoard({
             ).map(([label, color]) => (
               <span key={label} className="flex items-center gap-1">
                 <i
-                  className="inline-block h-[7px] w-[7px] rounded-[2px] border border-[#c6e6d6] bg-[#daeee4]"
+                  className="inline-block h-[7px] w-[7px] rounded-[2px] border border-success/30 bg-success/15"
                   style={{ background: color, borderColor: color }}
                 />
                 {label}
               </span>
             ))}
-            <span className="ml-auto text-[#aab1bc] max-[1280px]:hidden">
+            <span className="ml-auto text-muted-foreground/70 max-[1280px]:hidden">
               {metric === "health"
                 ? "编号 = 地域内节点序号"
                 : "颜色仅表示当前资源负载"}
@@ -649,9 +649,9 @@ export default function CloudOverviewBoard({
                     : "暂无采样数据"}
                 </p>
               </div>
-              <Activity size={14} className="text-[#a4afbf]" />
+              <Activity size={14} className="text-muted-foreground/70" />
             </div>
-            <div className="flex gap-[13px] px-4 pt-0 pb-1.5 text-xs text-[#8590a0] [&_b]:[font-family:var(--sc-mono)] [&_b]:font-medium [&_b]:text-[#c68155] [&>span]:flex [&>span]:items-center [&>span]:gap-1">
+            <div className="flex gap-[13px] px-4 pt-0 pb-1.5 text-xs text-muted-foreground [&_b]:[font-family:var(--sc-mono)] [&_b]:font-medium [&_b]:text-warning-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-1">
               <span>
                 <i className="inline-block h-0.5 w-3 rounded-[2px] bg-[#4a86d8]" />
                 CPU <b>{summary.cpuAvg?.toFixed(1) ?? "—"}%</b>
@@ -681,14 +681,14 @@ export default function CloudOverviewBoard({
                       y1={y}
                       x2="384"
                       y2={y}
-                      stroke="#edf0f4"
+                      stroke="var(--border)"
                       strokeDasharray="3 4"
                     />
                     <text
                       x="24"
                       y={y + 3}
                       textAnchor="end"
-                      fill="#aab2bf"
+                      fill="var(--muted-foreground)"
                       fontSize="10"
                     >
                       {value}
@@ -749,16 +749,16 @@ export default function CloudOverviewBoard({
                 return (
                   <div
                     key={group.region.id}
-                    className="grid grid-cols-[96px_minmax(0,1fr)_42px] items-center gap-2 text-xs text-[#8a94a3] max-[1280px]:grid-cols-[84px_minmax(0,1fr)_38px]"
+                    className="grid grid-cols-[96px_minmax(0,1fr)_42px] items-center gap-2 text-xs text-muted-foreground max-[1280px]:grid-cols-[84px_minmax(0,1fr)_38px]"
                   >
-                    <span className="flex min-w-0 items-center gap-[5px] truncate text-[#768293] [&_i]:text-xs [&_i]:text-[#b0b8c4] [&_i]:not-italic">
+                    <span className="flex min-w-0 items-center gap-[5px] truncate text-muted-foreground [&_i]:text-xs [&_i]:text-muted-foreground/70 [&_i]:not-italic">
                       {group.region.name}
                       <i>{cores}c</i>
                     </span>
-                    <div className="h-[5px] overflow-hidden rounded-[4px] bg-[#f1f3f6] [&>span]:block [&>span]:h-full [&>span]:rounded-[4px] [&>span]:bg-[linear-gradient(90deg,#a8d5c4,#31b18c)] [&>span]:transition-[width] [&>span]:duration-300 [&>span]:ease-in-out">
+                    <div className="h-[5px] overflow-hidden rounded-[4px] bg-muted [&>span]:block [&>span]:h-full [&>span]:rounded-[4px] [&>span]:bg-[linear-gradient(90deg,#a8d5c4,#31b18c)] [&>span]:transition-[width] [&>span]:duration-300 [&>span]:ease-in-out">
                       <span style={{ width: `${share}%` }} />
                     </div>
-                    <span className="text-right [font-family:var(--sc-mono)] text-xs text-[#9099a7]">
+                    <span className="text-right [font-family:var(--sc-mono)] text-xs text-muted-foreground">
                       {onlineCount}/{group.items.length}
                     </span>
                   </div>
@@ -777,13 +777,13 @@ export default function CloudOverviewBoard({
           <div className={PANEL_HEAD_CLASS}>
             <div className="flex min-w-0 items-center gap-[7px]">
               <h2 className={PANEL_TITLE_CLASS}>需要关注的节点</h2>
-              <span className="rounded-[5px] bg-[#fdefef] px-1.5 py-0.5 text-xs font-semibold text-[#c64756]">
+              <span className="rounded-[5px] bg-destructive/12 px-1.5 py-0.5 text-xs font-semibold text-destructive-foreground">
                 {attention.length}
               </span>
             </div>
           </div>
           <div className="overflow-x-auto pb-[3px]">
-            <table className="w-full min-w-[560px] border-collapse text-left text-[13px] [&_td]:h-8 [&_td]:border-b [&_td]:border-b-[#f3f4f7] [&_td]:px-2.5 [&_td]:text-[#7c8696] [&_td:first-child]:pl-4 [&_th]:h-7 [&_th]:border-t [&_th]:border-b [&_th]:border-t-[#f2f3f5] [&_th]:border-b-[#f0f2f5] [&_th]:bg-[#fafbfc] [&_th]:px-2.5 [&_th]:text-xs [&_th]:font-normal [&_th]:text-[#a0a8b5] [&_th:first-child]:pl-4 [&_tr:last-child_td]:border-b-0">
+            <table className="w-full min-w-[560px] border-collapse text-left text-[13px] [&_td]:h-8 [&_td]:border-b [&_td]:border-b-border [&_td]:px-2.5 [&_td]:text-muted-foreground [&_td:first-child]:pl-4 [&_th]:h-7 [&_th]:border-t [&_th]:border-b [&_th]:border-t-border [&_th]:border-b-border [&_th]:bg-muted/50 [&_th]:px-2.5 [&_th]:text-xs [&_th]:font-normal [&_th]:text-muted-foreground [&_th:first-child]:pl-4 [&_tr:last-child_td]:border-b-0">
               <thead>
                 <tr>
                   <th>节点</th>
@@ -799,21 +799,21 @@ export default function CloudOverviewBoard({
                     <td>
                       <button
                         type="button"
-                        className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 [font-family:var(--sc-mono)] text-[13px] text-[#4e5a6e] hover:text-[var(--sc-accent)]"
+                        className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 [font-family:var(--sc-mono)] text-[13px] text-foreground/85 hover:text-[var(--sc-accent)]"
                         onClick={() => setActiveNode(node)}
                       >
                         <i
-                          className="h-1 w-1 rounded-full bg-[#e6862a] data-[health=critical]:bg-[#df5665]"
+                          className="h-1 w-1 rounded-full bg-warning data-[health=critical]:bg-destructive"
                           data-health={node.health}
                         />
                         {node.name}
                       </button>
                     </td>
                     <td>
-                      <strong className="text-[13px] font-medium text-[#657083]">
+                      <strong className="text-[13px] font-medium text-foreground/85">
                         {node.regionName}
                       </strong>
-                      <div className="mt-px [font-family:var(--sc-mono)] text-xs text-[#adb4bf]">
+                      <div className="mt-px [font-family:var(--sc-mono)] text-xs text-muted-foreground">
                         {node.ip}
                       </div>
                     </td>
@@ -829,7 +829,7 @@ export default function CloudOverviewBoard({
                     </td>
                     <td>
                       <span
-                        className="rounded-[4px] bg-[#fdf3e8] px-[5px] py-0.5 text-xs whitespace-nowrap text-[#c56a12] data-[health=critical]:bg-[#fdefef] data-[health=critical]:text-[#c64756]"
+                        className="rounded-[4px] bg-warning/12 px-[5px] py-0.5 text-xs whitespace-nowrap text-warning-foreground data-[health=critical]:bg-destructive/12 data-[health=critical]:text-destructive-foreground"
                         data-health={node.health}
                       >
                         {node.reason}
@@ -841,7 +841,7 @@ export default function CloudOverviewBoard({
                   <tr>
                     <td
                       colSpan={5}
-                      className="!h-[84px] text-center !text-[#a2abb9]"
+                      className="!h-[84px] text-center !text-muted-foreground"
                     >
                       当前地域无关注 / 异常节点
                     </td>
@@ -855,7 +855,7 @@ export default function CloudOverviewBoard({
         <section className={PANEL_CLASS}>
           <div className={PANEL_HEAD_CLASS}>
             <h2 className={PANEL_TITLE_CLASS}>监控事件</h2>
-            <span className="rounded-[5px] bg-[#f5f6f8] px-1.5 py-[3px] text-xs font-medium text-[#7a8290]">
+            <span className="rounded-[5px] bg-muted px-1.5 py-[3px] text-xs font-medium text-muted-foreground">
               最近采样
             </span>
           </div>
@@ -863,22 +863,22 @@ export default function CloudOverviewBoard({
             {attention.slice(0, 4).map((node) => (
               <div
                 key={node.id}
-                className="relative flex gap-2.5 pb-[11px] before:absolute before:top-[13px] before:bottom-0.5 before:left-1 before:border-l before:border-l-[#eceff3] before:content-[''] last:pb-0 last:before:hidden"
+                className="relative flex gap-2.5 pb-[11px] before:absolute before:top-[13px] before:bottom-0.5 before:left-1 before:border-l before:border-l-border before:content-[''] last:pb-0 last:before:hidden"
               >
                 <i
-                  className="mt-1 h-[9px] w-[9px] shrink-0 rounded-full border-2 border-white bg-[#e6862a] shadow-[0_0_0_1px_#f3d7b4] data-[health=critical]:bg-[#df5665] data-[health=critical]:shadow-[0_0_0_1px_#f1d6d9]"
+                  className="mt-1 h-[9px] w-[9px] shrink-0 rounded-full border-2 border-card bg-warning shadow-[0_0_0_1px_var(--warning-surface)] data-[health=critical]:bg-destructive data-[health=critical]:shadow-[0_0_0_1px_var(--destructive-surface)]"
                   data-health={node.health}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="flex justify-between gap-[5px] text-[13px] text-[#747f90]">
+                  <div className="flex justify-between gap-[5px] text-[13px] text-foreground/85">
                     <span>{node.reason}</span>
-                    <span className="[font-family:var(--sc-mono)] text-xs whitespace-nowrap text-[#a7afbb]">
+                    <span className="[font-family:var(--sc-mono)] text-xs whitespace-nowrap text-muted-foreground">
                       {sampledAt
                         ? formatServerClock(sampledAt * 1000, timeZone, true)
                         : "—"}
                     </span>
                   </div>
-                  <div className="mt-px [font-family:var(--sc-mono)] text-xs text-[#a4acb8]">
+                  <div className="mt-px [font-family:var(--sc-mono)] text-xs text-muted-foreground">
                     {node.name} · CPU {node.cpu?.toFixed(0) ?? "—"}% / 内存{" "}
                     {node.mem?.toFixed(0) ?? "—"}%
                   </div>
@@ -895,16 +895,16 @@ export default function CloudOverviewBoard({
         </section>
       </div>
 
-      <div className="flex flex-none flex-wrap items-center gap-2.5 px-0.5 pt-0 pb-0.5 text-xs text-[#a1a9b6]">
-        <i className="h-1 w-1 rounded-full bg-[#a9b5ad]" />
+      <div className="flex flex-none flex-wrap items-center gap-2.5 px-0.5 pt-0 pb-0.5 text-xs text-muted-foreground">
+        <i className="h-1 w-1 rounded-full bg-muted-foreground/60" />
         <span>
           {summary.totalCores} vCPU · {summary.total} 节点
         </span>
-        <span className="text-[#d5dae2]">|</span>
+        <span className="text-border">|</span>
         <span>
           采样覆盖 {summary.online}/{summary.total}
         </span>
-        <span className="ml-auto inline-flex items-center gap-1 text-[#adb4bf] max-[760px]:ml-0 max-[760px]:w-full">
+        <span className="ml-auto inline-flex items-center gap-1 text-muted-foreground max-[760px]:ml-0 max-[760px]:w-full">
           <Cloud size={12} /> 数据来自腾讯云监控
         </span>
       </div>

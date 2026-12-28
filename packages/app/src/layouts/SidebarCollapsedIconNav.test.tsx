@@ -100,7 +100,7 @@ describe("collapsed icon nav", () => {
     const onNavigate = renderNav("chat");
 
     await user.click(screen.getByRole("button", { name: "专家" }));
-    expect(onNavigate).toHaveBeenCalledWith("/experts");
+    expect(onNavigate).toHaveBeenCalledWith("/experts", undefined);
   });
 
   it("reveals an expand control on the chat icon when the list is closed", async () => {

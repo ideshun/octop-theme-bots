@@ -82,6 +82,31 @@ export default defineConfig(({ mode }) => {
               pkgPath.startsWith("highlight.js/")
             )
               return undefined;
+            if (
+              pkgPath.startsWith("motion-dom/") ||
+              pkgPath.startsWith("motion-utils/") ||
+              pkgPath.startsWith("motion/") ||
+              pkgPath.startsWith("framer-motion/")
+            )
+              return "vendor-motion";
+            if (
+              pkgPath.startsWith("@base-ui/") ||
+              pkgPath.startsWith("@floating-ui/")
+            )
+              return "vendor-base-ui";
+            if (pkgPath.startsWith("lucide-react/")) return "vendor-icons";
+            if (
+              pkgPath.startsWith("@tanstack/table-core/") ||
+              pkgPath.startsWith("@tanstack/react-table/") ||
+              pkgPath.startsWith("@tanstack/store/") ||
+              pkgPath.startsWith("@tanstack/react-store/")
+            )
+              return "vendor-table";
+            if (
+              pkgPath.startsWith("react-i18next/") ||
+              pkgPath.startsWith("i18next/")
+            )
+              return "vendor-i18n";
           },
         },
       },

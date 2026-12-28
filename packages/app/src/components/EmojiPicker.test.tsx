@@ -15,7 +15,9 @@ describe("EmojiPicker", () => {
       </I18nextProvider>,
     );
 
-    await user.click(screen.getByRole("button", { name: /emoji/i }));
+    // Base UI wraps the trigger with a non-native role="button" span;
+    // target the inner <button> by its aria-label to avoid matching both.
+    await user.click(screen.getByLabelText("common.emojiPickerLabel"));
     const option = await screen.findByRole("option", { name: "⚙️" });
     await user.click(option);
 
