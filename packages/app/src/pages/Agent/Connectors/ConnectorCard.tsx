@@ -63,7 +63,6 @@ export const ConnectorCard = memo(function ConnectorCard({
       onClick={openTarget}
       role="button"
       tabIndex={disabled ? -1 : 0}
-      onKeyDown={(e) => e.key === "Enter" && openTarget()}
     >
       <OctopCardHeader>
         <OctopCardIcon style={{ color: accent, background: "transparent" }}>

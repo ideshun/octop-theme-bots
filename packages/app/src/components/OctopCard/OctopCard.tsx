@@ -3,6 +3,7 @@ import {
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -23,11 +24,31 @@ type DivProps = HTMLAttributes<HTMLDivElement>;
 export function OctopCard({
   className,
   clickable,
+  role,
+  tabIndex,
+  onKeyDown,
+  onClick,
   ...rest
 }: DivProps & { clickable?: boolean }) {
+  // Caller-supplied onKeyDown runs first. Calling preventDefault() signals
+  // that the caller owns activation; otherwise Enter/Space activate onClick.
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    if (!clickable || !onClick) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onClick(event as unknown as MouseEvent<HTMLDivElement>);
+    }
+  };
+
   return (
     <div
       data-slot="octop-card"
+      role={role ?? (clickable ? "button" : undefined)}
+      tabIndex={tabIndex ?? (clickable ? 0 : undefined)}
+      onClick={onClick}
+      onKeyDown={clickable || onKeyDown ? handleKeyDown : undefined}
       className={cn(
         "octop-rise flex min-h-[140px] min-w-0 flex-col overflow-hidden rounded-[14px] border border-border bg-card text-card-foreground shadow-[var(--shadow-surface)] transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--octop-ease)] hover:border-[var(--border-strong)] hover:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.09)]",
         clickable &&

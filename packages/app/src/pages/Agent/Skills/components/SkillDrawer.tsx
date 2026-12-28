@@ -13,6 +13,7 @@ import { request } from "../../../../api/request";
 import { splitMarkdownFrontmatter } from "../../../../utils/markdown";
 import { withFromWorkspace } from "../../../../utils/fromWorkspace";
 import { useListPanelCollapsed } from "../../../../hooks/useListPanelCollapsed";
+import { useIsMobile } from "../../../../hooks/useIsMobile";
 import type { SkillDetail } from "../useSkills";
 import {
   isSkillManifestPath,
@@ -341,6 +342,8 @@ export function SkillDrawer({
   const [siblingViewTab, setSiblingViewTab] = useState<ViewTab>("preview");
   const { collapsed: fileTreeCollapsed, toggle: toggleFileTreeCollapsed } =
     useListPanelCollapsed(FILE_TREE_COLLAPSED_KEY, { defaultCollapsed: true });
+  const isMobile = useIsMobile();
+  const [mobileTreeOpen, setMobileTreeOpen] = useState(false);
 
   const skillRoot = editingSkill ? skillDirectoryPath(editingSkill) : null;
   const showFileTree = Boolean(
@@ -1002,11 +1005,38 @@ export function SkillDrawer({
     </Form>
   );
 
+  // On mobile the file tree is collapsed regardless of persisted preference and
+  // opens as an overlay so the 224px pane never squeezes the main editor.
+  const treeInline = Boolean(
+    showFileTree && skillRoot && !isMobile && !fileTreeCollapsed,
+  );
+  const treeOverlay = Boolean(
+    showFileTree && skillRoot && isMobile && mobileTreeOpen,
+  );
+  const treeSource = skillRoot
+    ? packageId && editingSkill
+      ? {
+          type: "package" as const,
+          packageId,
+          slug: editingSkill.slug,
+          skillRoot,
+        }
+      : {
+          type: "workspace" as const,
+          agentId: agentId ?? "",
+          skillRoot,
+          workspaceReady,
+        }
+    : null;
+
   return (
     <Sheet
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
+        if (!nextOpen) {
+          setMobileTreeOpen(false);
+          onClose();
+        }
       }}
     >
       <SheetContent
@@ -1015,7 +1045,7 @@ export function SkillDrawer({
         className="sm:max-w-none"
         style={{
           width:
-            showFileTree && !fileTreeCollapsed
+            showFileTree && !isMobile && !fileTreeCollapsed
               ? "min(1060px, 95vw)"
               : "min(860px, 92vw)",
           maxWidth: "100vw",
@@ -1031,45 +1061,59 @@ export function SkillDrawer({
             <div
               className={
                 showFileTree
-                  ? "flex min-h-0 overflow-hidden"
+                  ? "relative flex min-h-0 overflow-hidden"
                   : "flex min-h-0 flex-col overflow-hidden"
               }
             >
-              {showFileTree && skillRoot && !fileTreeCollapsed ? (
+              {treeInline && treeSource ? (
                 <SkillFileTree
-                  source={
-                    packageId && editingSkill
-                      ? {
-                          type: "package",
-                          packageId,
-                          slug: editingSkill.slug,
-                          skillRoot,
-                        }
-                      : {
-                          type: "workspace",
-                          agentId: agentId ?? "",
-                          skillRoot,
-                          workspaceReady,
-                        }
-                  }
+                  source={treeSource}
                   selectedPath={selectedFilePath}
                   onSelectPath={handleSelectFilePath}
                   onCollapse={toggleFileTreeCollapsed}
                   selectionDisabled={isEdit}
                 />
               ) : null}
+              {treeOverlay && treeSource ? (
+                <div className="absolute inset-0 z-20 flex">
+                  <button
+                    type="button"
+                    className="min-w-0 flex-1 cursor-default bg-black/30"
+                    aria-label={t("skills.fileTreeHide")}
+                    onClick={() => setMobileTreeOpen(false)}
+                  />
+                  <div className="flex min-h-0 shrink-0 shadow-lg">
+                    <SkillFileTree
+                      source={treeSource}
+                      selectedPath={selectedFilePath}
+                      onSelectPath={(path) => {
+                        setMobileTreeOpen(false);
+                        handleSelectFilePath(path);
+                      }}
+                      onCollapse={() => setMobileTreeOpen(false)}
+                      selectionDisabled={isEdit}
+                    />
+                  </div>
+                </div>
+              ) : null}
               <div
                 className={cn(
                   "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
-                  showFileTree && fileTreeCollapsed && "pl-[52px]",
+                  showFileTree &&
+                    (fileTreeCollapsed || isMobile) &&
+                    "pl-[52px]",
                 )}
               >
-                {showFileTree && fileTreeCollapsed ? (
+                {showFileTree && !treeInline && !treeOverlay ? (
                   <Tooltip title={t("skills.fileTreeShow")}>
                     <button
                       type="button"
                       className="absolute top-4 left-3 z-[1] inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background p-0 text-muted-foreground shadow-sm transition-[background-color,color,border-color] duration-150 ease-in-out hover:border-border hover:bg-accent hover:text-foreground"
-                      onClick={toggleFileTreeCollapsed}
+                      onClick={() =>
+                        isMobile
+                          ? setMobileTreeOpen(true)
+                          : toggleFileTreeCollapsed()
+                      }
                       aria-label={t("skills.fileTreeShow")}
                     >
                       <PanelLeftOpen size={16} strokeWidth={1.8} />

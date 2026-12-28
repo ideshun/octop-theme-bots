@@ -517,9 +517,6 @@ export function InstalledPluginsPanel() {
                     clickable
                     className={cn(!enabled && PLUGIN_CARD_DISABLED_CLASS)}
                     onClick={() => setDetail(row)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === "Enter" && setDetail(row)}
                   >
                     <OctopCardHeader>
                       <OctopCardIcon style={{ background: "transparent" }}>

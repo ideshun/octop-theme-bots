@@ -619,52 +619,58 @@ html[data-theme="dark"]
   background: rgba(255, 255, 255, 0.24) !important;
 }
 
-/* Bots workspace surfaces: subtle micro-contrast chrome framing the center stage. */
-[data-slot="bots-app-shell"] {
+/* Bots workspace surfaces: subtle micro-contrast chrome framing the center stage.
+   Globally scoped so portaled Sheets (mounted on document.body) inherit the
+   same light/dark surfaces instead of falling back to hardcoded #fafafa. */
+:root {
   --bots-sidebar-surface: #fafafa;
   --bots-stage-surface: #ffffff;
   --bots-inspector-surface: #fafafa;
   --bots-feature-surface: #fafafa;
-  background: var(--bots-stage-surface);
-  text-rendering: optimizeLegibility;
 }
 
-html[data-theme="dark"] [data-slot="bots-app-shell"] {
+html[data-theme="dark"],
+.dark {
   --bots-sidebar-surface: #141417;
   --bots-stage-surface: #111113;
   --bots-inspector-surface: #141417;
   --bots-feature-surface: #141417;
 }
 
+[data-slot="bots-app-shell"] {
+  background: var(--bots-stage-surface);
+  text-rendering: optimizeLegibility;
+}
+
 [data-slot="bots-left-column"],
 [data-slot="bots-sidebar"],
 [data-slot="bots-sidebar-footer"],
 [data-slot="bots-settings-modal-root"] aside {
-  background: var(--bots-sidebar-surface, #fafafa);
+  background: var(--bots-sidebar-surface, var(--sidebar, #fafafa));
 }
 
 [data-slot="bots-chat-stage"],
 [data-slot="bots-chat-stage"] .octop-inset-frame {
-  --background: var(--bots-stage-surface);
-  background: var(--bots-stage-surface);
+  --background: var(--bots-stage-surface, var(--color-background-primary-default, #ffffff));
+  background: var(--bots-stage-surface, var(--color-background-primary-default, #ffffff));
 }
 
 [data-slot="bots-inspector-slot"],
 [data-slot="bots-inspector-slot"] > div,
 [data-slot="bots-inspector-drawer"],
 [data-slot="bots-inspector-drawer"] > div {
-  background: var(--bots-inspector-surface, #fafafa);
+  background: var(--bots-inspector-surface, var(--card, #fafafa));
 }
 
 [data-slot="bots-inspector-slot"] [data-dock-panel],
 [data-slot="bots-inspector-slot"] .octop-dock-toolbar,
 [data-slot="bots-inspector-drawer"] [data-dock-panel],
 [data-slot="bots-inspector-drawer"] .octop-dock-toolbar {
-  background: var(--bots-inspector-surface, #fafafa);
+  background: var(--bots-inspector-surface, var(--card, #fafafa));
 }
 
 [data-slot="bots-feature-rail"] {
-  background: var(--bots-feature-surface, #fafafa);
+  background: var(--bots-feature-surface, var(--sidebar, #fafafa));
 }
 
 [data-slot="bots-inspector-slot"] .overflow-y-auto,

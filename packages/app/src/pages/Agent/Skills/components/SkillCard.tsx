@@ -217,9 +217,6 @@ export function SkillCard({
       onClick={onClick}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
       <OctopCardHeader>
         {onToggleSelected ? (

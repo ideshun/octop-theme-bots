@@ -105,7 +105,6 @@ export function ConnectorInstanceCard({
       onClick={() => editable && onEdit(instance)}
       role={editable ? "button" : undefined}
       tabIndex={editable ? 0 : -1}
-      onKeyDown={(e) => e.key === "Enter" && editable && onEdit(instance)}
     >
       <OctopCardHeader>
         <SharedAvatarMark
