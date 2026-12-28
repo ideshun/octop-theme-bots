@@ -697,6 +697,7 @@ const SelectBase = forwardRef<HTMLDivElement, SelectProps>(function Select(
             ref={surfaceRef}
             style={{ ...popupStyle, ...dropdownStyle }}
             className="rounded-md border border-border bg-popover text-popover-foreground shadow-md outline-none animate-in"
+            onClick={(event) => event.stopPropagation()}
           >
             {dropdownRender ? dropdownRender(menu) : menu}
           </div>

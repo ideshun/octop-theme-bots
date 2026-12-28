@@ -184,6 +184,7 @@ export default function SkillPackagesPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [packageDrawerOpen, setPackageDrawerOpen] = useState(false);
+  const [savingPackage, setSavingPackage] = useState(false);
   const [packageVisibility, setPackageVisibility] =
     useState<ResourceVisibilityMode>("all");
   const [packageGroupIds, setPackageGroupIds] = useState<string[]>([]);
@@ -377,24 +378,31 @@ export default function SkillPackagesPage() {
   };
 
   const savePackage = async () => {
-    const values = await packageForm.validateFields();
-    if (packageVisibility === "groups" && packageGroupIds.length === 0) {
-      message.error(t("resourceVisibility.needGroup"));
-      return;
-    }
-    const payload = {
-      ...values,
-      // Blob previews are local-only; upload runs after create/update.
-      icon_url: pendingAvatarFile
-        ? ""
-        : values.icon_url?.startsWith("blob:")
-        ? ""
-        : values.icon_url?.trim() || "",
-      shared: packageVisibility !== "owner",
-      visibility: packageVisibility,
-      group_ids: packageVisibility === "groups" ? packageGroupIds : [],
-    };
+    if (savingPackage) return;
+    setSavingPackage(true);
     try {
+      let values: PackageFormValues;
+      try {
+        values = await packageForm.validateFields();
+      } catch {
+        return;
+      }
+      if (packageVisibility === "groups" && packageGroupIds.length === 0) {
+        message.error(t("resourceVisibility.needGroup"));
+        return;
+      }
+      const payload = {
+        ...values,
+        // Blob previews are local-only; upload runs after create/update.
+        icon_url: pendingAvatarFile
+          ? ""
+          : values.icon_url?.startsWith("blob:")
+          ? ""
+          : values.icon_url?.trim() || "",
+        shared: packageVisibility !== "owner",
+        visibility: packageVisibility,
+        group_ids: packageVisibility === "groups" ? packageGroupIds : [],
+      };
       let next = editingPackageId
         ? await skillPackagesApi.update(editingPackageId, payload)
         : await skillPackagesApi.create(payload);
@@ -420,12 +428,15 @@ export default function SkillPackagesPage() {
       );
     } catch (error) {
       message.error(apiErrorMessage(error, t("skillPackages.saveFailed"), t));
+    } finally {
+      setSavingPackage(false);
     }
   };
 
   const deletePackage = async (item: SkillPackage) => {
     const deletedId = item.id;
     const deletingSelected = deletedId === selectedId;
+    const previousSelected = selected;
     if (deletingSelected) {
       detailRequestGate.current.begin();
       setSelected(null);
@@ -446,6 +457,12 @@ export default function SkillPackagesPage() {
       }
       message.success(t("skillPackages.deleted"));
     } catch (error) {
+      if (deletingSelected) {
+        detailRequestGate.current.begin();
+        setSelected(previousSelected);
+        setSelectedId(deletedId);
+        setDetailLoading(false);
+      }
       message.error(apiErrorMessage(error, t("skillPackages.deleteFailed"), t));
     }
   };
@@ -660,9 +677,7 @@ export default function SkillPackagesPage() {
             skill={skill}
             canMutate={canMutate}
             onClick={() => void openEditSkill(skill.slug)}
-            onDelete={
-              canMutate ? () => void deleteSkill(skill.slug) : undefined
-            }
+            onDelete={canMutate ? () => deleteSkill(skill.slug) : undefined}
           />
         ))}
       </div>
@@ -671,9 +686,7 @@ export default function SkillPackagesPage() {
         skills={skills}
         canMutate={canMutate}
         onView={(skill) => void openEditSkill(skill.slug)}
-        onDelete={
-          canMutate ? (skill) => void deleteSkill(skill.slug) : undefined
-        }
+        onDelete={canMutate ? (skill) => deleteSkill(skill.slug) : undefined}
       />
     );
 
@@ -1413,7 +1426,11 @@ export default function SkillPackagesPage() {
             <Button onClick={() => setPackageDrawerOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button type="primary" onClick={() => void savePackage()}>
+            <Button
+              type="primary"
+              loading={savingPackage}
+              onClick={() => void savePackage()}
+            >
               {t(editingPackageId ? "common.save" : "common.create")}
             </Button>
           </SheetFooter>

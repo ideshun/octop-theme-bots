@@ -76,7 +76,7 @@ export function Drawer({
   mask = true,
   maskClosable = true,
   keyboard = true,
-  destroyOnClose = false,
+  destroyOnClose,
   destroyOnHidden,
   forceRender = false,
   zIndex,
@@ -94,8 +94,7 @@ export function Drawer({
   ...rest
 }: DrawerProps) {
   const isOpen = open ?? visible ?? false;
-  void destroyOnClose;
-  void destroyOnHidden;
+  const destroyOnHide = destroyOnHidden ?? destroyOnClose;
 
   const resolvedWidth =
     typeof width === "number"
@@ -120,7 +119,7 @@ export function Drawer({
         side={placement}
         showClose={closable}
         showMask={mask}
-        keepMounted={forceRender}
+        keepMounted={forceRender || destroyOnHide === false}
         backdropClassName={cn(classNames?.mask)}
         backdropStyle={{
           ...(zIndex !== undefined ? { zIndex } : undefined),
@@ -169,7 +168,7 @@ export function Drawer({
           )}
           style={{ ...bodyStyle, ...styles?.body }}
         >
-          {loading ? (
+          {destroyOnHide && !isOpen ? null : loading ? (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
               {uiText("加载中…", "Loading…")}
             </div>

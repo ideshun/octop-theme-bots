@@ -735,6 +735,7 @@ export function ColorPicker({
             ref={surfaceRef}
             style={popupStyle}
             className="rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md animate-in"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-2">
               <input
@@ -1003,6 +1004,7 @@ export function DatePicker({
             ref={surfaceRef}
             style={popupStyle}
             className="rounded-md border border-border bg-popover text-popover-foreground shadow-md animate-in"
+            onClick={(event) => event.stopPropagation()}
           >
             <CalendarPanel
               value={current}
@@ -1582,6 +1584,7 @@ export function AutoComplete({
               "max-h-[240px] overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md animate-in",
               popupClassName,
             )}
+            onClick={(event) => event.stopPropagation()}
           >
             {dropdownRender ? dropdownRender(menuContent) : menuContent}
           </div>

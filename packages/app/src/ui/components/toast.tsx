@@ -87,15 +87,22 @@ function pushMessage(config: MessageConfig | ReactNode): () => void {
   };
 }
 
+function isMessageConfig(
+  value: ReactNode | MessageConfig,
+): value is MessageConfig {
+  return typeof value === "object" && value !== null && "content" in value;
+}
+
 function createMessageType(type: MessageType) {
-  return (content: ReactNode | MessageConfig, duration?: number) =>
-    pushMessage(
-      typeof content === "object" &&
-        content !== null &&
-        "content" in (content as MessageConfig)
-        ? ({ ...(content as MessageConfig), type } as MessageConfig)
-        : ({ content, type, duration } as MessageConfig),
-    );
+  return (content: ReactNode | MessageConfig, duration?: number) => {
+    const config: MessageConfig = isMessageConfig(content)
+      ? { ...content, type }
+      : { content, type };
+    if (duration !== undefined && config.duration === undefined) {
+      config.duration = duration;
+    }
+    return pushMessage(config);
+  };
 }
 
 export const message = {

@@ -2,6 +2,8 @@
 import {
   Children,
   isValidElement,
+  useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -25,6 +27,7 @@ import {
   Portal,
   useDismiss,
   useFloating,
+  useFocusTrap,
   type Placement,
 } from "../lib/floating";
 import { Button, type ButtonProps } from "./button";
@@ -133,6 +136,8 @@ export function Tooltip({
   title,
   placement = "top",
   mouseEnterDelay = 0.1,
+  mouseLeaveDelay = 0,
+  trigger = ["hover", "focus"],
   children,
   overlayClassName,
   overlayStyle,
@@ -144,6 +149,12 @@ export function Tooltip({
   disabled,
   className,
 }: TooltipProps) {
+  const [focusOpen, setFocusOpen] = useState(false);
+  const triggers = Array.isArray(trigger) ? trigger : [trigger];
+  const focusOnly =
+    triggers.includes("focus") &&
+    !triggers.includes("hover") &&
+    !triggers.includes("click");
   const hasTitle = title !== undefined && title !== null && title !== "";
   if (!hasTitle || disabled) {
     return <>{children}</>;
@@ -157,26 +168,38 @@ export function Tooltip({
     typeof nodes[0].type === "string"
       ? (nodes[0] as ReactElement<any>)
       : null;
+  const triggerProps = focusOnly
+    ? {
+        onFocus: () => setFocusOpen(true),
+        onBlur: () => setFocusOpen(false),
+      }
+    : undefined;
 
   return (
     <ShadcnTooltipProvider
       delay={Math.max(0, Math.round(mouseEnterDelay * 1000))}
+      closeDelay={Math.max(0, Math.round(mouseLeaveDelay * 1000))}
     >
       <ShadcnTooltip
-        open={controlledOpen}
+        open={controlledOpen ?? (focusOnly ? focusOpen : undefined)}
         defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
+        onOpenChange={(next) => {
+          if (focusOnly) setFocusOpen(next);
+          onOpenChange?.(next);
+        }}
       >
         {singleChild ? (
           <ShadcnTooltipTrigger
             render={singleChild}
             className={cn("max-w-full", singleChild.props.className, className)}
+            {...triggerProps}
           />
         ) : (
           <ShadcnTooltipTrigger
             render={
               <span className={cn("inline-flex max-w-full", className)} />
             }
+            {...triggerProps}
           >
             {children}
           </ShadcnTooltipTrigger>
@@ -189,7 +212,10 @@ export function Tooltip({
             ...(color ? { background: color } : undefined),
             ...overlayStyle,
           }}
-          className={cn("max-w-[320px] px-3 py-1.5", overlayClassName)}
+          className={cn(
+            "max-w-[min(320px,calc(100vw-16px))] px-3 py-1.5",
+            overlayClassName,
+          )}
         >
           <div style={overlayInnerStyle}>{title}</div>
         </ShadcnTooltipContent>
@@ -230,6 +256,8 @@ export function Popover({
   overlayStyle,
   overlayInnerStyle,
   trigger = "hover",
+  mouseEnterDelay,
+  mouseLeaveDelay,
   open: controlledOpen,
   defaultOpen,
   onOpenChange,
@@ -237,21 +265,39 @@ export function Popover({
   children,
   className,
 }: PopoverProps) {
+  const [focusOpen, setFocusOpen] = useState(false);
   const triggers = Array.isArray(trigger) ? trigger : [trigger];
   const openOnHover = triggers.includes("hover");
+  const focusOnly =
+    triggers.includes("focus") &&
+    !triggers.includes("hover") &&
+    !triggers.includes("click");
   const { side, align } = normalizePlacement(placement);
 
   return (
     <ShadcnPopover
-      open={disabled ? false : controlledOpen}
+      open={
+        disabled ? false : controlledOpen ?? (focusOnly ? focusOpen : undefined)
+      }
       defaultOpen={defaultOpen}
       onOpenChange={(next) => {
         if (disabled) return;
+        if (focusOnly) setFocusOpen(next);
         onOpenChange?.(next);
       }}
     >
       <ShadcnPopoverTrigger
         openOnHover={openOnHover}
+        delay={
+          mouseEnterDelay !== undefined
+            ? Math.max(0, Math.round(mouseEnterDelay * 1000))
+            : undefined
+        }
+        closeDelay={
+          mouseLeaveDelay !== undefined
+            ? Math.max(0, Math.round(mouseLeaveDelay * 1000))
+            : undefined
+        }
         disabled={disabled}
         // Children are often already a <button> (or a tooltip around one).
         // The trigger itself is only a layout span, so it must not claim
@@ -261,6 +307,8 @@ export function Popover({
           <span
             data-slot="popover-trigger"
             className={cn("inline-flex max-w-full", className)}
+            onFocus={focusOnly ? () => setFocusOpen(true) : undefined}
+            onBlur={focusOnly ? () => setFocusOpen(false) : undefined}
           />
         }
       >
@@ -335,10 +383,14 @@ export function Popconfirm({
   className,
 }: PopconfirmProps) {
   const [innerOpen, setInnerOpen] = useState(false);
-  const open = controlledOpen ?? innerOpen;
+  const open = !disabled && (controlledOpen ?? innerOpen);
   const anchorRef = useRef<HTMLSpanElement>(null);
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const titleId = useId();
+  const descriptionId = useId();
   const setOpen = (next: boolean) => {
+    if (disabled) return;
     if (controlledOpen === undefined) setInnerOpen(next);
     onOpenChange?.(next);
   };
@@ -349,18 +401,21 @@ export function Popconfirm({
     alignEnd,
   });
   useDismiss([anchorRef, surfaceRef], () => setOpen(false), open);
+  useFocusTrap(surfaceRef, open);
 
-  const handleConfirm = async () => {
-    const result = onConfirm?.();
-    if (result && typeof (result as Promise<unknown>).then === "function") {
-      setBusy(true);
-      try {
-        await result;
-        setOpen(false);
-      } finally {
-        setBusy(false);
-      }
-    } else {
+  const handleConfirm = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    okButtonProps?.onClick?.(event);
+    // Lock before invoking onConfirm so two rapid clicks cannot both run it.
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await onConfirm?.(event);
+    } catch (error) {
+      console.error("Popconfirm onConfirm failed:", error);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
       setOpen(false);
     }
   };
@@ -370,9 +425,9 @@ export function Popconfirm({
       <span
         ref={anchorRef}
         className={cn("inline-flex max-w-full", className)}
-        onClick={() => {
+        onClickCapture={() => {
           if (disabled) return;
-          setOpen(true);
+          setOpen(!open);
         }}
       >
         {children}
@@ -382,22 +437,32 @@ export function Popconfirm({
           <div
             ref={surfaceRef}
             role="alertdialog"
+            tabIndex={-1}
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descriptionId : undefined}
             style={{ ...style, ...overlayStyle }}
             className={cn(
               "w-[min(300px,calc(100vw-24px))] rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md outline-none animate-in",
               overlayClassName,
             )}
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex gap-2">
               {icon ?? (
                 <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" />
               )}
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium leading-5 text-foreground">
+                <div
+                  id={titleId}
+                  className="text-sm font-medium leading-5 text-foreground"
+                >
                   {title}
                 </div>
                 {description ? (
-                  <div className="mt-1 text-xs leading-[18px] text-muted-foreground">
+                  <div
+                    id={descriptionId}
+                    className="mt-1 text-xs leading-[18px] text-muted-foreground"
+                  >
                     {description}
                   </div>
                 ) : null}
@@ -407,11 +472,13 @@ export function Popconfirm({
               {showCancel ? (
                 <Button
                   size="small"
-                  onClick={() => {
+                  {...cancelButtonProps}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    cancelButtonProps?.onClick?.(event);
                     onCancel?.();
                     setOpen(false);
                   }}
-                  {...cancelButtonProps}
                 >
                   {cancelText}
                 </Button>
@@ -421,8 +488,11 @@ export function Popconfirm({
                 type={okType === "danger" ? "primary" : okType}
                 danger={okType === "danger"}
                 loading={busy}
-                onClick={() => void handleConfirm()}
                 {...okButtonProps}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void handleConfirm(event);
+                }}
               >
                 {okText}
               </Button>
@@ -492,7 +562,7 @@ export function Dropdown({
   overlay,
   dropdownRender,
   children,
-  trigger = ["hover"],
+  trigger = ["click"],
   placement = "bottomLeft",
   open: controlledOpen,
   onOpenChange,
@@ -504,8 +574,24 @@ export function Dropdown({
   const [innerOpen, setInnerOpen] = useState(false);
   const open = controlledOpen ?? innerOpen;
   const anchorRef = useRef<HTMLSpanElement>(null);
+  const hoverCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHoverClose = () => {
+    if (hoverCloseTimer.current !== null) {
+      clearTimeout(hoverCloseTimer.current);
+      hoverCloseTimer.current = null;
+    }
+  };
+  const scheduleHoverClose = () => {
+    cancelHoverClose();
+    hoverCloseTimer.current = setTimeout(() => {
+      hoverCloseTimer.current = null;
+      setOpen(false);
+    }, 150);
+  };
+  useEffect(() => cancelHoverClose, []);
   const setOpen = (next: boolean) => {
     if (disabled) return;
+    if (next) cancelHoverClose();
     if (controlledOpen === undefined) setInnerOpen(next);
     onOpenChange?.(next);
   };
@@ -524,6 +610,7 @@ export function Dropdown({
     keyPath: string[],
     event: React.MouseEvent,
   ) => {
+    event.stopPropagation();
     if (item.disabled) return;
     menu?.onClick?.({
       key: String(item.key ?? ""),
@@ -642,10 +729,15 @@ export function Dropdown({
         aria-expanded={open}
         className={cn("inline-flex max-w-full", className)}
         onMouseEnter={
-          triggers.includes("hover") ? () => setOpen(true) : undefined
+          triggers.includes("hover")
+            ? () => {
+                cancelHoverClose();
+                setOpen(true);
+              }
+            : undefined
         }
         onMouseLeave={
-          triggers.includes("hover") ? () => setOpen(false) : undefined
+          triggers.includes("hover") ? scheduleHoverClose : undefined
         }
         // Capture: session rows stop the click on the trigger so the row
         // itself is not selected. A bubble listener on this span never runs.
@@ -661,10 +753,17 @@ export function Dropdown({
             ref={surfaceRef}
             style={{ ...style, ...overlayStyle }}
             className={cn(
-              "rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none animate-in",
+              "max-h-[min(70dvh,calc(100dvh-16px))] max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none animate-in",
               menu?.className,
               overlayClassName,
             )}
+            onMouseEnter={
+              triggers.includes("hover") ? cancelHoverClose : undefined
+            }
+            onMouseLeave={
+              triggers.includes("hover") ? scheduleHoverClose : undefined
+            }
+            onClick={(event) => event.stopPropagation()}
           >
             {dropdownRender ? dropdownRender(menuNode) : menuNode}
           </div>
