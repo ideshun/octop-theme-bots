@@ -541,7 +541,7 @@ export default function NodeDetailView({
         >
           <svg viewBox="0 0 80 80" aria-hidden="true">
             <circle
-              className="[stroke:var(--ring-track)] group-data-[missing=1]:!stroke-[#dfe5ed] group-data-[missing=1]:[stroke-dasharray:3_3]"
+              className="[stroke:var(--ring-track)] group-data-[missing=1]:!stroke-border-strong group-data-[missing=1]:[stroke-dasharray:3_3]"
               cx="40"
               cy="40"
               r={ringRadius}
@@ -564,22 +564,22 @@ export default function NodeDetailView({
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center gap-px">
-            <span className="[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] text-[17px] leading-[1.15] font-[550] tracking-[-0.6px] text-[#273244] group-data-[missing=1]:text-[#8993a3] max-[1280px]:text-base max-[1100px]:text-[15px]">
+            <span className="[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] text-[17px] leading-[1.15] font-[550] tracking-[-0.6px] text-foreground group-data-[missing=1]:text-muted-foreground/70 max-[1280px]:text-base max-[1100px]:text-[15px]">
               {fmt(value)}
             </span>
-            <span className="ml-px text-[10px] tracking-normal text-[#7e899a] group-data-[missing=1]:hidden">
+            <span className="ml-px text-[10px] tracking-normal text-muted-foreground group-data-[missing=1]:hidden">
               %
             </span>
           </div>
         </div>
         <div className="flex min-w-0 flex-col items-start gap-[7px] max-[1280px]:gap-[5px]">
           <span
-            className="rounded-[5px] bg-[#e9f1fb] px-1.5 py-0.5 text-[11px] leading-[1.5] whitespace-nowrap text-[#2f6fb5] data-[tone=alert]:bg-[#fdefef] data-[tone=alert]:text-[#c64756] data-[tone=good]:bg-[#eaf8f1] data-[tone=good]:text-[#138c6b] data-[tone=offline]:bg-[#f0f2f5] data-[tone=offline]:text-[#727b8b] data-[tone=warn]:bg-[#fdf3e8] data-[tone=warn]:text-[#c56a12]"
+            className="rounded-[5px] bg-info/12 px-1.5 py-0.5 text-[11px] leading-[1.5] whitespace-nowrap text-info-foreground data-[tone=alert]:bg-destructive/12 data-[tone=alert]:text-destructive-foreground data-[tone=good]:bg-success/12 data-[tone=good]:text-success-foreground data-[tone=offline]:bg-muted data-[tone=offline]:text-muted-foreground data-[tone=warn]:bg-warning/12 data-[tone=warn]:text-warning-foreground"
             data-tone={tone.key}
           >
             {tone.label}
           </span>
-          <p className="m-0 text-[11px] leading-[1.6] [overflow-wrap:anywhere] text-[#727b8b] max-[520px]:text-[11px]">
+          <p className="m-0 text-[11px] leading-[1.6] [overflow-wrap:anywhere] text-muted-foreground max-[520px]:text-[11px]">
             {caption}
           </p>
         </div>
@@ -590,12 +590,12 @@ export default function NodeDetailView({
   const observations = useMemo(() => {
     if (status === "offline") {
       return [
-        ["当前状态", "节点离线或暂无采样，未生成有效序列。", "#a0aabb"],
-        ["缺测处理", "CPU / 内存 / 负载不计为 0，也不参与均值。", "#a0aabb"],
+        ["当前状态", "节点离线或暂无采样，未生成有效序列。", "var(--muted-foreground)"],
+        ["缺测处理", "CPU / 内存 / 负载不计为 0，也不参与均值。", "var(--muted-foreground)"],
         [
           "配置可见",
           `${cores} vCPU · ${instance.memory_gb} GiB 内存为实例配置。`,
-          "#a0aabb",
+          "var(--muted-foreground)",
         ],
       ] as const;
     }
@@ -648,17 +648,17 @@ export default function NodeDetailView({
   const diskUsage = stats.disk_usage.latest;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3.5 pt-1 pb-0.5 text-[#202735] max-[520px]:gap-[11px]">
+    <div className="flex min-w-0 flex-col gap-3.5 pt-1 pb-0.5 text-foreground max-[520px]:gap-[11px]">
       <section>
         <div className="mb-[9px] flex items-center justify-between gap-[15px]">
-          <div className="flex items-center gap-2 text-[11px] text-[#727b8b]">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
             <span>云服务器</span>
-            <span className="text-[#bac1cc]">/</span>
+            <span className="text-border">/</span>
             <span>节点监控</span>
           </div>
           <button
             type="button"
-            className="flex cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 text-[11px] whitespace-nowrap text-[#727b8b] hover:text-[#e85d75]"
+            className="flex cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 text-[11px] whitespace-nowrap text-muted-foreground hover:text-destructive"
             onClick={onBack}
           >
             <ArrowLeft size={13} />
@@ -669,21 +669,21 @@ export default function NodeDetailView({
         <div className="flex items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-[11px]">
           <div>
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-[#e9ecf1] bg-white text-[#9ba5b6] max-[520px]:h-[29px] max-[520px]:w-[29px] max-[520px]:rounded-[7px]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-border bg-card text-muted-foreground max-[520px]:h-[29px] max-[520px]:w-[29px] max-[520px]:rounded-[7px]">
                 <Server size={20} />
               </span>
               <h1 className="m-0 text-[20px] leading-[1.5] font-[670] tracking-[-0.55px] [overflow-wrap:anywhere] max-[520px]:text-[17px] max-[520px]:tracking-[-0.4px]">
                 {instance.name}
               </h1>
               <span
-                className="inline-flex items-center gap-[5px] rounded-[5px] px-[7px] py-[3px] text-[11px] leading-[1.55] whitespace-nowrap data-[tone=alert]:bg-[#fdefef] data-[tone=alert]:text-[#c64756] data-[tone=good]:bg-[#eaf8f1] data-[tone=good]:text-[#138c6b] data-[tone=normal]:bg-[#e9f1fb] data-[tone=normal]:text-[#2f6fb5] data-[tone=offline]:bg-[#f0f2f5] data-[tone=offline]:text-[#727b8b] data-[tone=warn]:bg-[#fdf3e8] data-[tone=warn]:text-[#c56a12]"
+                className="inline-flex items-center gap-[5px] rounded-[5px] px-[7px] py-[3px] text-[11px] leading-[1.55] whitespace-nowrap data-[tone=alert]:bg-destructive/12 data-[tone=alert]:text-destructive-foreground data-[tone=good]:bg-success/12 data-[tone=good]:text-success-foreground data-[tone=normal]:bg-info/12 data-[tone=normal]:text-info-foreground data-[tone=offline]:bg-muted data-[tone=offline]:text-muted-foreground data-[tone=warn]:bg-warning/12 data-[tone=warn]:text-warning-foreground"
                 data-tone={statusTone.key}
               >
                 <i className={DOT_CLASS} />
                 {statusText}
               </span>
             </div>
-            <div className="mt-1.5 flex flex-col items-start gap-1 text-[11px] text-[#727b8b] max-[520px]:gap-x-[7px] max-[520px]:gap-y-[5px] max-[520px]:leading-[1.9]">
+            <div className="mt-1.5 flex flex-col items-start gap-1 text-[11px] text-muted-foreground max-[520px]:gap-x-[7px] max-[520px]:gap-y-[5px] max-[520px]:leading-[1.9]">
               <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1.5 leading-[1.6]">
                 <button
                   type="button"
@@ -728,7 +728,7 @@ export default function NodeDetailView({
 
           <div className="flex shrink-0 items-center gap-[9px] max-[520px]:w-full max-[520px]:justify-between">
             <span
-              className="flex items-center gap-[5px] text-[11px] whitespace-nowrap text-[#149b76] data-[paused=true]:text-[#727b8b]"
+              className="flex items-center gap-[5px] text-[11px] whitespace-nowrap text-success-foreground data-[paused=true]:text-muted-foreground"
               data-paused={status === "offline" ? "true" : "false"}
             >
               <i className={DOT_CLASS} />
@@ -760,7 +760,7 @@ export default function NodeDetailView({
       </section>
 
       <div
-        className="flex min-h-[37px] items-center gap-[9px] rounded-[7px] border border-[#dfe9f7] bg-[#f2f7fd] px-[11px] py-2 text-[11px] text-[#55708f] data-[tone=alert]:border-[#f5dfe2] data-[tone=alert]:bg-[#fff1f2] data-[tone=alert]:text-[#b4636e] data-[tone=good]:border-[#d9efe5] data-[tone=good]:bg-[#f0faf6] data-[tone=good]:text-[#3f7f6b] data-[tone=offline]:border-[#e3e7ef] data-[tone=offline]:bg-[#eef1f5] data-[tone=offline]:text-[#727b8b] data-[tone=warn]:border-[#f3e0c8] data-[tone=warn]:bg-[#fff8f0] data-[tone=warn]:text-[#a56a28] max-[780px]:flex-wrap [&_strong]:text-[11px] [&_strong]:font-semibold [&_strong]:whitespace-nowrap [&_strong]:text-[#2f6fb5] data-[tone=alert]:[&_strong]:text-[#c64756] data-[tone=good]:[&_strong]:text-[#138c6b] data-[tone=offline]:[&_strong]:text-[#727b8b] data-[tone=warn]:[&_strong]:text-[#c56a12] [&_svg]:text-[#6f9ad0] data-[tone=alert]:[&_svg]:text-[#d97b86] data-[tone=good]:[&_svg]:text-[#5cae93] data-[tone=offline]:[&_svg]:text-[#a0aabb] data-[tone=warn]:[&_svg]:text-[#e6862a]"
+        className="flex min-h-[37px] items-center gap-[9px] rounded-[7px] border border-info/25 bg-info/10 px-[11px] py-2 text-[11px] text-info-foreground data-[tone=alert]:border-destructive/30 data-[tone=alert]:bg-destructive/10 data-[tone=alert]:text-destructive-foreground data-[tone=good]:border-success/25 data-[tone=good]:bg-success/10 data-[tone=good]:text-success-foreground data-[tone=offline]:border-border data-[tone=offline]:bg-muted data-[tone=offline]:text-muted-foreground data-[tone=warn]:border-warning/30 data-[tone=warn]:bg-warning/10 data-[tone=warn]:text-warning-foreground max-[780px]:flex-wrap [&_strong]:text-[11px] [&_strong]:font-semibold [&_strong]:whitespace-nowrap [&_strong]:text-info-foreground data-[tone=alert]:[&_strong]:text-destructive-foreground data-[tone=good]:[&_strong]:text-success-foreground data-[tone=offline]:[&_strong]:text-muted-foreground data-[tone=warn]:[&_strong]:text-warning-foreground [&_svg]:text-info data-[tone=alert]:[&_svg]:text-destructive data-[tone=good]:[&_svg]:text-success data-[tone=offline]:[&_svg]:text-muted-foreground data-[tone=warn]:[&_svg]:text-warning"
         data-tone={statusTone.key}
       >
         <Shield size={15} />
@@ -793,7 +793,7 @@ export default function NodeDetailView({
         </span>
         <span className={SUMMARY_DIVIDER_CLASS}>·</span>
         <span
-          className="text-[11px] whitespace-nowrap text-[#8ba6c2]"
+          className="text-[11px] whitespace-nowrap text-muted-foreground"
           title="腾讯云监控数据通常延迟 1~2 分钟；页面每 30 秒自动刷新"
         >
           {refreshing
@@ -909,19 +909,19 @@ export default function NodeDetailView({
             <span>网络吞吐</span>
             <Network size={15} />
           </div>
-          <div className="mt-[5px] grid grid-cols-2 items-baseline gap-[7px] [&>div+div_.net-num]:text-[#4f9580]">
+          <div className="mt-[5px] grid grid-cols-2 items-baseline gap-[7px] [&>div+div_.net-num]:text-success-foreground">
             <div>
               <span
                 className={cn(
-                  "net-num text-[26px] leading-[1.15] font-[550] tracking-[-1px] text-[#3c7696] max-[1280px]:text-2xl max-[1100px]:text-[22px] max-[520px]:text-[23px]",
+                  "net-num text-[26px] leading-[1.15] font-[550] tracking-[-1px] text-info-foreground max-[1280px]:text-2xl max-[1100px]:text-[22px] max-[520px]:text-[23px]",
                   MONO_CLASS,
                 )}
               >
                 {fmt(stats.net_in.latest)}
               </span>
-              <div className="mt-[3px] text-[11px] text-[#727b8b]">
+              <div className="mt-[3px] text-[11px] text-muted-foreground">
                 ↓ 下行{" "}
-                <span className="ml-0 text-[11px] tracking-normal text-[#7e899a]">
+                <span className="ml-0 text-[11px] tracking-normal text-muted-foreground">
                   Mbps
                 </span>
               </div>
@@ -929,15 +929,15 @@ export default function NodeDetailView({
             <div>
               <span
                 className={cn(
-                  "net-num text-[26px] leading-[1.15] font-[550] tracking-[-1px] text-[#3c7696] max-[1280px]:text-2xl max-[1100px]:text-[22px] max-[520px]:text-[23px]",
+                  "net-num text-[26px] leading-[1.15] font-[550] tracking-[-1px] text-info-foreground max-[1280px]:text-2xl max-[1100px]:text-[22px] max-[520px]:text-[23px]",
                   MONO_CLASS,
                 )}
               >
                 {fmt(stats.net_out.latest)}
               </span>
-              <div className="mt-[3px] text-[11px] text-[#727b8b]">
+              <div className="mt-[3px] text-[11px] text-muted-foreground">
                 ↑ 上行{" "}
-                <span className="ml-0 text-[11px] tracking-normal text-[#7e899a]">
+                <span className="ml-0 text-[11px] tracking-normal text-muted-foreground">
                   Mbps
                 </span>
               </div>
@@ -980,7 +980,7 @@ export default function NodeDetailView({
               />
             ) : null}
           </svg>
-          <div className="mt-auto flex justify-between gap-1.5 pt-[7px] text-[11px] text-[#727b8b] max-[520px]:text-[11px] [&_strong]:ml-0.5 [&_strong]:font-medium [&_strong]:text-[#5e6a7d]">
+          <div className="mt-auto flex justify-between gap-1.5 pt-[7px] text-[11px] text-muted-foreground max-[520px]:text-[11px] [&_strong]:ml-0.5 [&_strong]:font-medium [&_strong]:text-foreground/85">
             <span>
               下行峰值{" "}
               <strong className={MONO_CLASS}>{fmt(stats.net_in.peak)}</strong>
@@ -990,7 +990,7 @@ export default function NodeDetailView({
               <strong className={MONO_CLASS}>{fmt(stats.net_out.peak)}</strong>
             </span>
           </div>
-          <div className="mt-[3px] flex items-center gap-1 text-[11px] leading-[1.3] text-[#727b8b] max-[520px]:text-[11px]">
+          <div className="mt-[3px] flex items-center gap-1 text-[11px] leading-[1.3] text-muted-foreground max-[520px]:text-[11px]">
             <i className={KPI_UPDATE_DOT_CLASS} />
             {sampleEnd
               ? `最新采样 ${clock(sampleEnd, true, timeZone)}`
@@ -1006,7 +1006,7 @@ export default function NodeDetailView({
               <h2 className="m-0 flex items-center gap-[7px] text-[13px] font-[650]">
                 性能趋势
               </h2>
-              <p className="mt-1 mb-0 text-[11px] text-[#727b8b]">
+              <p className="mt-1 mb-0 text-[11px] text-muted-foreground">
                 {RANGE_LABEL[range]} · 每 {RANGE_STEP[range]} 秒采样
               </p>
             </div>
@@ -1043,7 +1043,7 @@ export default function NodeDetailView({
                   key={key}
                   type="button"
                   className={cn(
-                    "flex cursor-pointer items-center gap-[5px] border-0 bg-transparent px-0 py-px text-[11px] text-[#667387] [&_strong]:ml-0.5 [&_strong]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] [&_strong]:text-[11px] [&_strong]:font-medium [&_strong]:text-[#566375]",
+                    "flex cursor-pointer items-center gap-[5px] border-0 bg-transparent px-0 py-px text-[11px] text-muted-foreground [&_strong]:ml-0.5 [&_strong]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] [&_strong]:text-[11px] [&_strong]:font-medium [&_strong]:text-foreground/85",
                     isHidden && "opacity-43 [&_strong]:line-through",
                   )}
                   onClick={() => toggleSeries(key)}
@@ -1052,7 +1052,7 @@ export default function NodeDetailView({
                   <i
                     className={cn(
                       "block h-0.5 w-3.5 rounded-[2px] [background:var(--series-color)]",
-                      isHidden && "!bg-[#a5adbb]",
+                      isHidden && "!bg-muted-foreground/40",
                     )}
                   />
                   {META[key].label}
@@ -1068,7 +1068,7 @@ export default function NodeDetailView({
             })}
           </div>
 
-          <div className="flex justify-between gap-2 px-[18px] text-[11px] text-[#727b8b]">
+          <div className="flex justify-between gap-2 px-[18px] text-[11px] text-muted-foreground">
             <span>{GROUP_UNIT[group]}</span>
           </div>
 
@@ -1140,14 +1140,14 @@ export default function NodeDetailView({
                         y1={y}
                         x2={geometry.right}
                         y2={y}
-                        stroke="#edf0f4"
+                        stroke="var(--border)"
                         strokeDasharray="3 4"
                       />
                       <text
                         x={geometry.left - 10}
                         y={y + 4}
                         textAnchor="end"
-                        fill="#727b8b"
+                        fill="var(--muted-foreground)"
                         fontSize="11"
                       >
                         {group === "overview"
@@ -1219,7 +1219,7 @@ export default function NodeDetailView({
                       y1={geometry.top}
                       x2={x}
                       y2={geometry.bottom}
-                      stroke="#f3f5f8"
+                      stroke="var(--border)"
                     />
                   );
                 })}
@@ -1285,7 +1285,7 @@ export default function NodeDetailView({
                       y1={geometry.top}
                       x2={hoverX}
                       y2={geometry.bottom}
-                      stroke="#b7c1ce"
+                      stroke="var(--border-strong)"
                       strokeDasharray="3 3"
                     />
                     {activeKeys.map((key) => {
@@ -1312,7 +1312,7 @@ export default function NodeDetailView({
               </svg>
 
               {!windowRows.length && !loading ? (
-                <div className="pointer-events-none absolute inset-[8px_16px_8px_48px] flex flex-col items-center justify-center gap-[7px] bg-[#ffffff80] text-xs text-[#727b8b] [&_small]:text-[11px] [&_svg]:text-[#a7b0be]">
+                <div className="pointer-events-none absolute inset-[8px_16px_8px_48px] flex flex-col items-center justify-center gap-[7px] bg-background/80 text-xs text-muted-foreground [&_small]:text-[11px] [&_svg]:text-muted-foreground/70">
                   <Activity size={24} />
                   <span>
                     {status === "offline"
@@ -1329,7 +1329,7 @@ export default function NodeDetailView({
 
               {windowRows.length &&
               (rows.length < 2 || dataSpan < RANGE_SECONDS[range] * 0.75) ? (
-                <div className="pointer-events-none absolute right-4 bottom-2.5 left-[52px] z-[2] rounded-[6px] border border-[#e6ebf2] bg-[#f8fafce6] px-2.5 py-2 text-xs leading-[1.5] text-[#5c6b80]">
+                <div className="pointer-events-none absolute right-4 bottom-2.5 left-[52px] z-[2] rounded-[6px] border border-border bg-popover/90 px-2.5 py-2 text-xs leading-[1.5] text-foreground/85">
                   {rows.length < 2
                     ? `云监控在${RANGE_LABEL[range]}里只返回了 1 个采样点（${
                         range === "1h"
@@ -1356,16 +1356,16 @@ export default function NodeDetailView({
 
               {hover !== null && pointed ? (
                 <div
-                  className="pointer-events-none absolute top-[29px] z-[5] min-w-[158px] rounded-[7px] border border-[#e6eaf0] bg-white px-3 py-2.5 text-[11px] leading-[1.7] text-[#667387] shadow-[0_8px_24px_#15223c12]"
+                  className="pointer-events-none absolute top-[29px] z-[5] min-w-[158px] rounded-[7px] border border-border bg-popover px-3 py-2.5 text-[11px] leading-[1.7] text-popover-foreground shadow-[var(--shadow-float)]"
                   style={{ left: tooltipLeft }}
                 >
-                  <div className="mb-[5px] border-b border-[#f0f2f5] pb-1.5 text-[11px] text-[#727b8b]">
+                  <div className="mb-[5px] border-b border-border pb-1.5 text-[11px] text-muted-foreground">
                     {dateTime(pointed.t, timeZone)} · 实时采样
                   </div>
                   {activeKeys.map((key) => (
                     <div
                       key={key}
-                      className="flex items-center gap-[7px] [&_strong]:ml-auto [&_strong]:pl-[17px] [&_strong]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] [&_strong]:text-[11px] [&_strong]:font-semibold [&_strong]:text-[#354050]"
+                      className="flex items-center gap-[7px] [&_strong]:ml-auto [&_strong]:pl-[17px] [&_strong]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] [&_strong]:text-[11px] [&_strong]:font-semibold [&_strong]:text-popover-foreground"
                     >
                       <i
                         className={cn(DOT_CLASS, "h-[5px] w-[5px]")}
@@ -1386,19 +1386,19 @@ export default function NodeDetailView({
               ) : null}
             </div>
             {axisTicks.length ? (
-              <div className="pointer-events-none relative mx-0 mt-0 mb-2 h-[38px] flex-none border-t border-[#e6ebf2]">
+              <div className="pointer-events-none relative mx-0 mt-0 mb-2 h-[38px] flex-none border-t border-border">
                 {axisTicks.map((tick) => (
                   <span
                     key={tick.t}
                     className={cn(
-                      "absolute top-0 h-[5px] w-px bg-[#d7dee8]",
-                      tick.major && "!h-[9px] !bg-[#b7c0cc]",
+                      "absolute top-0 h-[5px] w-px bg-border-strong",
+                      tick.major && "!h-[9px] !bg-muted-foreground/50",
                     )}
                     style={{ left: xOf(tick.t) }}
                   >
                     {tick.label ? (
                       <span
-                        className="absolute top-3 text-[11px] leading-none whitespace-nowrap text-[#727b8b] data-[anchor=end]:right-0 data-[anchor=middle]:left-0 data-[anchor=middle]:-translate-x-1/2 data-[anchor=start]:left-0"
+                        className="absolute top-3 text-[11px] leading-none whitespace-nowrap text-muted-foreground data-[anchor=end]:right-0 data-[anchor=middle]:left-0 data-[anchor=middle]:-translate-x-1/2 data-[anchor=start]:left-0"
                         data-anchor={tick.anchor}
                       >
                         {tick.label}
@@ -1420,22 +1420,22 @@ export default function NodeDetailView({
           </div>
 
           <div
-            className="mx-[17px] mt-0 mb-3 rounded-[7px] border border-[#edf0f5] bg-[#f8fafc] px-3 py-2.5"
+            className="mx-[17px] mt-0 mb-3 rounded-[7px] border border-border bg-muted/50 px-3 py-2.5"
             title="腾讯云监控的 1 分钟平均负载（CpuLoadavg），与 Linux load average 相同，不是 CPU 使用率。每核负载 = 该值 ÷ vCPU 数，接近 1 表示单核已经排满。"
           >
-            <div className="flex justify-between text-[11px] text-[#727b8b]">
+            <div className="flex justify-between text-[11px] text-muted-foreground">
               <span>系统负载</span>
             </div>
             <div className="mt-1.5 flex items-center justify-between gap-2">
-              <strong className="[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] text-[27px] leading-[1.1] font-medium tracking-[-1px] text-[#344355]">
+              <strong className="[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] text-[27px] leading-[1.1] font-medium tracking-[-1px] text-foreground">
                 {fmt(stats.load.latest, 2)}
               </strong>
-              <div className="text-right text-[11px] text-[#727b8b] [&_strong]:mb-0.5 [&_strong]:block [&_strong]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] [&_strong]:text-[13px] [&_strong]:text-[#4e647b]">
+              <div className="text-right text-[11px] text-muted-foreground [&_strong]:mb-0.5 [&_strong]:block [&_strong]:[font-family:ui-monospace,SFMono-Regular,Consolas,monospace] [&_strong]:text-[13px] [&_strong]:text-foreground/85">
                 <strong>{fmt(perCore, 2)}</strong>
                 <span>每核负载 / {cores} 核</span>
               </div>
             </div>
-            <div className="mt-2 h-[3px] overflow-hidden rounded-[4px] bg-[#e7edf3] [&>span]:block [&>span]:h-full [&>span]:rounded-[4px] [&>span]:bg-[#4a86d8]">
+            <div className="mt-2 h-[3px] overflow-hidden rounded-[4px] bg-muted [&>span]:block [&>span]:h-full [&>span]:rounded-[4px] [&>span]:bg-chart-1">
               <span
                 style={{
                   width: `${
@@ -1447,7 +1447,7 @@ export default function NodeDetailView({
                 }}
               />
             </div>
-            <div className="mt-1.5 text-[11px] leading-[1.45] text-[#727b8b]">
+            <div className="mt-1.5 text-[11px] leading-[1.45] text-muted-foreground">
               {perCore === null
                 ? "离线 · 无有效负载采样"
                 : `腾讯云 1 分钟平均负载 · 每核 ${fmt(perCore, 2)} = ${fmt(
@@ -1461,7 +1461,7 @@ export default function NodeDetailView({
             {detailRows.map(([label, value]) => (
               <div
                 key={label}
-                className="grid grid-cols-[54px_minmax(0,1fr)] items-baseline gap-[7px] text-[11px] max-[520px]:grid-cols-[67px_minmax(0,1fr)] [&_dd]:m-0 [&_dd]:text-right [&_dd]:[overflow-wrap:anywhere] [&_dd]:text-[#576578] [&_dt]:text-[#727b8b]"
+                className="grid grid-cols-[54px_minmax(0,1fr)] items-baseline gap-[7px] text-[11px] max-[520px]:grid-cols-[67px_minmax(0,1fr)] [&_dd]:m-0 [&_dd]:text-right [&_dd]:[overflow-wrap:anywhere] [&_dd]:text-foreground/85 [&_dt]:text-muted-foreground"
               >
                 <dt>{label}</dt>
                 <dd
@@ -1475,18 +1475,18 @@ export default function NodeDetailView({
             ))}
           </dl>
 
-          <div className="mx-[17px] my-0 h-px bg-[#e9ecf1]" />
+          <div className="mx-[17px] my-0 h-px bg-border" />
 
-          <div className="flex-1 px-[17px] py-3 [&_h3]:mt-0 [&_h3]:mb-2 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-1.5 [&_h3]:text-[11px] [&_h3]:font-[650] [&_h3_svg]:text-[#9ba6b6]">
+          <div className="flex-1 px-[17px] py-3 [&_h3]:mt-0 [&_h3]:mb-2 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-1.5 [&_h3]:text-[11px] [&_h3]:font-[650] [&_h3_svg]:text-muted-foreground/70">
             <h3>
               <Sparkles size={14} />
               监控观察
-              <span className="font-normal text-[#727b8b]">· 规则计算</span>
+              <span className="font-normal text-muted-foreground">· 规则计算</span>
             </h3>
             {observations.map(([title, text, color]) => (
               <div
                 key={title}
-                className="mt-[7px] flex items-start gap-[7px] text-[11px] leading-[1.6] text-[#727b8b] [&_strong]:font-[550] [&_strong]:text-[#566578]"
+                className="mt-[7px] flex items-start gap-[7px] text-[11px] leading-[1.6] text-muted-foreground [&_strong]:font-[550] [&_strong]:text-foreground/85"
               >
                 <i
                   className={cn(DOT_CLASS, "mt-[7px] h-1 w-1")}
@@ -1517,7 +1517,7 @@ export default function NodeDetailView({
                 : `剩余 ${pct(100 - diskUsage)}`}
             </span>
           </div>
-          <div className="mt-[11px] h-[3px] overflow-hidden rounded-[4px] bg-[#eff1f5] [&>span]:block [&>span]:h-full [&>span]:rounded-[4px] [&>span]:bg-[#4a86d8]">
+          <div className="mt-[11px] h-[3px] overflow-hidden rounded-[4px] bg-muted [&>span]:block [&>span]:h-full [&>span]:rounded-[4px] [&>span]:bg-chart-1">
             <span
               style={{
                 width: `${diskUsage === null ? 0 : Math.min(100, diskUsage)}%`,
@@ -1551,11 +1551,11 @@ export default function NodeDetailView({
         <section className={MINI_PANEL_CLASS}>
           <div className={MINI_HEAD_CLASS}>
             <span>最近采样事件</span>
-            <span className="rounded-[5px] bg-[#f4f5f7] px-[7px] py-[3px] text-[11px] font-normal whitespace-nowrap text-[#727b8b]">
+            <span className="rounded-[5px] bg-muted px-[7px] py-[3px] text-[11px] font-normal whitespace-nowrap text-muted-foreground">
               实时
             </span>
           </div>
-          <div className="flex items-start gap-[7px] text-[11px] leading-[1.65] text-[#727b8b] [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:text-[11px] [&_strong]:text-xs [&_strong]:font-[550] [&_strong]:text-[#526077] [&_time]:mt-[3px] [&_time]:block [&_time]:text-[11px]">
+          <div className="flex items-start gap-[7px] text-[11px] leading-[1.65] text-muted-foreground [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:text-[11px] [&_strong]:text-xs [&_strong]:font-[550] [&_strong]:text-foreground/80 [&_time]:mt-[3px] [&_time]:block [&_time]:text-[11px]">
             <i
               className={cn(DOT_CLASS, "mt-1.5 h-1 w-1")}
               style={{ color: statusTone.stroke }}
@@ -1589,8 +1589,8 @@ export default function NodeDetailView({
         </section>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-1.5 px-0 pt-px pb-0.5 text-[11px] leading-[1.8] text-[#727b8b]">
-        <i className={cn(DOT_CLASS, "h-1 w-1 text-[#98a6b9]")} />
+      <footer className="flex flex-wrap items-center gap-1.5 px-0 pt-px pb-0.5 text-[11px] leading-[1.8] text-muted-foreground">
+        <i className={cn(DOT_CLASS, "h-1 w-1 text-muted-foreground/70")} />
         <span>
           {range} / {rows.length} 个端点
         </span>

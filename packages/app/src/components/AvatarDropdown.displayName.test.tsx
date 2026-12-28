@@ -78,7 +78,7 @@ async function openSettings() {
   const view = userEvent.setup();
   render(<AvatarDropdown user={user} placement="sidebar" />);
   await view.click(screen.getByRole("button", { name: /Ada/ }));
-  await view.click(screen.getByRole("button", { name: "account.settings" }));
+  await view.click(await screen.findByRole("menuitem", { name: "account.settings" }));
   return view;
 }
 
@@ -118,9 +118,11 @@ describe("AvatarDropdown personal settings", () => {
 
     await view.click(screen.getByRole("button", { name: /Ada/ }));
     expect(
-      screen.queryByRole("button", { name: "account.changePassword" }),
+      screen.queryByRole("menuitem", { name: "account.changePassword" }),
     ).not.toBeInTheDocument();
-    await view.click(screen.getByRole("button", { name: "account.security" }));
+    await view.click(
+      await screen.findByRole("menuitem", { name: "account.security" }),
+    );
 
     expect(
       await screen.findByText("account.currentPassword"),

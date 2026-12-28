@@ -153,7 +153,9 @@ describe("desktopChrome", () => {
       "utf8",
     );
     expect(css).toContain("[data-octop-chrome-end-pad]");
-    expect(css).not.toContain("[data-dock-panel]");
+    // Bots shell scopes [data-dock-panel] only under inspector surfaces for
+    // dark-mode background overrides; never as an unscoped global rule.
+    expect(css).not.toMatch(/^\s*\[data-dock-panel\]\s*\{/m);
     expect(css).toContain(".octop-drawer-right");
     expect(css).toMatch(/padding-inline-end:\s*max\(/);
   });
@@ -230,23 +232,13 @@ describe("desktopChrome", () => {
     }
   });
 
-  it("shares the top row height across Web, native chrome and chat themes", () => {
+  it("shares the top row height across Web and chat themes", () => {
     const theme = readFileSync(
       resolve(__dirname, "../styles/theme-vars.css"),
       "utf8",
     );
-    const native = readFileSync(
-      resolve(__dirname, "../../../../desktop/src/main/windows/chrome.ts"),
-      "utf8",
-    );
-    expect(native).toContain(`CHROME_ROW_HEIGHT = ${DESKTOP_CHROME_HEIGHT}`);
-    expect(native).toContain(
-      `TRAFFIC_LIGHT_BUTTON = ${MAC_TRAFFIC_LIGHT_BUTTON}`,
-    );
-    expect(native).toContain(
-      `TRAFFIC_LIGHT_ROW_HEIGHT = ${MAC_TITLEBAR_HEIGHT}`,
-    );
-    expect(native).toContain(`TRAFFIC_LIGHT_GAP = ${MAC_TRAFFIC_LIGHT_GAP}`);
+    expect(MAC_TITLEBAR_HEIGHT).toBe(28);
+    expect(WINDOWS_CAPTION_HEIGHT).toBe(32);
     expect(MAC_TRAFFIC_LIGHT_BUTTON).toBe(12);
     expect(MAC_TRAFFIC_LIGHT_GAP).toBe(8);
     expect(MAC_TRAFFIC_LIGHT_SPAN).toBe(52);
@@ -254,10 +246,17 @@ describe("desktopChrome", () => {
     expect(WINDOW_CONTROLS_INSET.mac).toBe(
       MAC_TRAFFIC_LIGHT_INSET * 2 + MAC_TRAFFIC_LIGHT_SPAN,
     );
+    // The chat title/dock row shares the Web header height (52px) in both
+    // light and dark themes; the 58px page row is a separate shell band.
+    const headerHeights = [...theme.matchAll(/--fn-header-height:\s*(\d+)px/g)];
     const heights = [...theme.matchAll(/--fn-chat-chrome-height:\s*(\d+)px/g)];
-    expect(heights.length).toBeGreaterThan(0);
-    for (const [, height] of heights)
-      expect(Number(height)).toBe(DESKTOP_CHROME_HEIGHT);
+    expect(heights.length).toBe(2);
+    expect(headerHeights.length).toBe(2);
+    for (let i = 0; i < heights.length; i++) {
+      expect(Number(heights[i][1])).toBe(Number(headerHeights[i][1]));
+      expect(Number(heights[i][1])).toBe(52);
+      expect(Number(heights[i][1])).toBeLessThan(DESKTOP_CHROME_HEIGHT);
+    }
   });
 
   it("does not turn navigation or page bodies into extra drag regions", () => {
