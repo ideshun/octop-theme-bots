@@ -2382,6 +2382,8 @@
     "mediaOutput": "Media output",
     "todoListTitle": "Task progress",
     "todoListSummary": "{{completed}}/{{total}} done",
+    "todoExpand": "Expand task progress",
+    "todoCollapse": "Collapse task progress",
     "todoStopped": "Stopped",
     "todoStatus": {
       "pending": "Pending",
