@@ -1,5 +1,7 @@
+import { useEffect, useId, useState } from "react";
 import {
   CheckCircle2,
+  ChevronDown,
   Circle,
   CircleDot,
   Loader2,
@@ -40,6 +42,15 @@ export function TodoListView({
   variant?: "inline" | "panel";
 }) {
   const { t } = useTranslation();
+  const allDone = items.every(
+    (item) => item.status === "completed" || item.status === "cancelled",
+  );
+  const [collapsed, setCollapsed] = useState(allDone);
+  const listId = useId();
+  // New work arriving (or a live turn) always brings the list back into view.
+  useEffect(() => {
+    if (!allDone || isStreaming) setCollapsed(false);
+  }, [allDone, isStreaming]);
   if (items.length === 0) return null;
 
   const completed = countCompletedTodos(items);
@@ -53,10 +64,39 @@ export function TodoListView({
         className,
       )}
     >
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <div className="text-xs font-semibold text-foreground/80">
+      <div
+        className={cn(
+          "flex items-center justify-between gap-3",
+          !collapsed && "mb-2",
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => setCollapsed((v) => !v)}
+          aria-expanded={!collapsed}
+          aria-controls={listId}
+          aria-label={
+            collapsed
+              ? t("chatUsage.todoExpand", "Expand task progress")
+              : t("chatUsage.todoCollapse", "Collapse task progress")
+          }
+          title={
+            collapsed
+              ? t("chatUsage.todoExpand", "Expand task progress")
+              : t("chatUsage.todoCollapse", "Collapse task progress")
+          }
+          className="flex cursor-pointer items-center gap-1 rounded border-0 bg-transparent p-0 text-xs font-semibold text-foreground/80 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <ChevronDown
+            size={14}
+            aria-hidden
+            className={cn(
+              "shrink-0 transition-transform duration-200",
+              collapsed && "-rotate-90",
+            )}
+          />
           {t("chatUsage.todoListTitle", "Task progress")}
-        </div>
+        </button>
         <div className="text-[11px] whitespace-nowrap text-muted-foreground">
           {t("chatUsage.todoListSummary", {
             completed,
@@ -65,31 +105,36 @@ export function TodoListView({
           })}
         </div>
       </div>
-      <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-2"
-          >
-            <span className="mt-px inline-flex">
-              {statusIcon(item.status, isStreaming)}
-            </span>
-            <span
-              className={cn(
-                "text-[13px] leading-[1.45] break-words",
-                item.status === "completed" || item.status === "cancelled"
-                  ? "text-muted-foreground line-through"
-                  : "text-foreground",
-              )}
+      {collapsed ? null : (
+        <ul
+          id={listId}
+          className="m-0 flex list-none flex-col gap-2 p-0"
+        >
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-2"
             >
-              {item.content}
-            </span>
-            <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-              {t(`chatUsage.todoStatus.${item.status}`, item.status)}
-            </span>
-          </li>
-        ))}
-      </ul>
+              <span className="mt-px inline-flex">
+                {statusIcon(item.status, isStreaming)}
+              </span>
+              <span
+                className={cn(
+                  "text-[13px] leading-[1.45] break-words",
+                  item.status === "completed" || item.status === "cancelled"
+                    ? "text-muted-foreground line-through"
+                    : "text-foreground",
+                )}
+              >
+                {item.content}
+              </span>
+              <span className="text-[11px] whitespace-nowrap text-muted-foreground">
+                {t(`chatUsage.todoStatus.${item.status}`, item.status)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
